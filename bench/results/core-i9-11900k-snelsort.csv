@@ -1,0 +1,321 @@
+workload,options,locale,threads,lines,seeds,rounds,program,version,seconds,result
+plain,"","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.240950,reference
+plain,"","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.059585,same
+plain,"","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.120746,reference
+plain,"","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.031344,same
+plain,"","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.151755,reference
+plain,"","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.171316,same
+plain,"","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.849504,reference
+plain,"","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.055398,same
+reverse,"-r","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.238553,reference
+reverse,"-r","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.059724,same
+reverse,"-r","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.118313,reference
+reverse,"-r","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.030970,same
+reverse,"-r","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.163191,reference
+reverse,"-r","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.171970,same
+reverse,"-r","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.854986,reference
+reverse,"-r","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.056517,same
+paths,"","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.335616,reference
+paths,"","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.079444,same
+paths,"","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.175021,reference
+paths,"","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.046867,same
+paths,"","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.042995,reference
+paths,"","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.277454,same
+paths,"","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.707463,reference
+paths,"","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.089941,same
+accents,"","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.217404,reference
+accents,"","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.060282,same
+accents,"","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.098949,reference
+accents,"","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.028881,same
+accents,"","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.927159,reference
+accents,"","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.350567,same
+accents,"","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.639562,reference
+accents,"","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.076426,same
+sorted,"","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.060945,reference
+sorted,"","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.017277,same
+sorted,"","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.068037,reference
+sorted,"","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.008275,same
+sorted,"","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.746945,reference
+sorted,"","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.060998,same
+sorted,"","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.753839,reference
+sorted,"","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.014609,same
+nearly-sorted,"","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.064699,reference
+nearly-sorted,"","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.017254,same
+nearly-sorted,"","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.071893,reference
+nearly-sorted,"","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.008223,same
+nearly-sorted,"","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.755296,reference
+nearly-sorted,"","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.061220,same
+nearly-sorted,"","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.762147,reference
+nearly-sorted,"","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.014537,same
+unique,"-u","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.292348,reference
+unique,"-u","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.032284,same
+unique,"-u","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.064960,reference
+unique,"-u","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.018149,same
+unique,"-u","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.886936,reference
+unique,"-u","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.032157,same
+unique,"-u","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.495254,reference
+unique,"-u","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.018102,same
+unique-sorted,"-u","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.032912,reference
+unique-sorted,"-u","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.009086,same
+unique-sorted,"-u","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.031633,reference
+unique-sorted,"-u","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.002787,same
+unique-sorted,"-u","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.352782,reference
+unique-sorted,"-u","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.008898,same
+unique-sorted,"-u","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.344489,reference
+unique-sorted,"-u","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.002836,same
+numeric,"-n","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.277068,reference
+numeric,"-n","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.117786,same
+numeric,"-n","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.167524,reference
+numeric,"-n","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.043717,same
+numeric,"-n","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.270865,reference
+numeric,"-n","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.126034,same
+numeric,"-n","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.169671,reference
+numeric,"-n","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.044388,same
+general-numeric,"-g","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.934429,reference
+general-numeric,"-g","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.117066,same
+general-numeric,"-g","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.490457,reference
+general-numeric,"-g","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.042638,same
+general-numeric,"-g","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.934081,reference
+general-numeric,"-g","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.117317,same
+general-numeric,"-g","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.495529,reference
+general-numeric,"-g","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.042303,same
+human-numeric,"-h","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.673621,reference
+human-numeric,"-h","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.152338,same
+human-numeric,"-h","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.188287,reference
+human-numeric,"-h","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.048462,same
+human-numeric,"-h","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.670609,reference
+human-numeric,"-h","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.155007,same
+human-numeric,"-h","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.185751,reference
+human-numeric,"-h","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.048118,same
+month,"-M","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.949584,reference
+month,"-M","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.120784,same
+month,"-M","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.263946,reference
+month,"-M","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.047042,same
+month,"-M","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.378678,reference
+month,"-M","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.131501,same
+month,"-M","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.342317,reference
+month,"-M","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.047209,same
+version,"-V","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.110385,reference
+version,"-V","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.257118,same
+version,"-V","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.408426,reference
+version,"-V","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.087528,same
+version,"-V","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.109225,reference
+version,"-V","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.256337,same
+version,"-V","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.408731,reference
+version,"-V","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.089494,same
+random,"-R --random-source={random}","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.379063,reference
+random,"-R --random-source={random}","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.105845,same
+random,"-R --random-source={random}","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.140692,reference
+random,"-R --random-source={random}","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.052784,same
+random,"-R --random-source={random}","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.379757,reference
+random,"-R --random-source={random}","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.105591,same
+random,"-R --random-source={random}","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.143713,reference
+random,"-R --random-source={random}","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.051832,same
+random-ignore-case,"-R -f --random-source={random}","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.873762,reference
+random-ignore-case,"-R -f --random-source={random}","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.159863,same
+random-ignore-case,"-R -f --random-source={random}","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.230864,reference
+random-ignore-case,"-R -f --random-source={random}","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.067494,same
+random-ignore-case,"-R -f --random-source={random}","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.873075,reference
+random-ignore-case,"-R -f --random-source={random}","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.160068,same
+random-ignore-case,"-R -f --random-source={random}","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.229637,reference
+random-ignore-case,"-R -f --random-source={random}","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.067765,same
+ignore-case,"-f","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.309403,reference
+ignore-case,"-f","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.104992,same
+ignore-case,"-f","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.111938,reference
+ignore-case,"-f","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.048402,same
+ignore-case,"-f","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.312086,reference
+ignore-case,"-f","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.104773,same
+ignore-case,"-f","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.111293,reference
+ignore-case,"-f","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.044010,same
+dictionary,"-d","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.100045,reference
+dictionary,"-d","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.115244,same
+dictionary,"-d","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.355232,reference
+dictionary,"-d","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.046809,same
+dictionary,"-d","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.106005,reference
+dictionary,"-d","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.115719,same
+dictionary,"-d","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.359295,reference
+dictionary,"-d","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.046399,same
+ignore-nonprinting,"-i","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.536198,reference
+ignore-nonprinting,"-i","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.107155,same
+ignore-nonprinting,"-i","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.259766,reference
+ignore-nonprinting,"-i","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.044725,same
+ignore-nonprinting,"-i","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.531436,reference
+ignore-nonprinting,"-i","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.106766,same
+ignore-nonprinting,"-i","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.255764,reference
+ignore-nonprinting,"-i","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.044769,same
+leading-blanks,"-b","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.074547,reference
+leading-blanks,"-b","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.111700,same
+leading-blanks,"-b","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.275382,reference
+leading-blanks,"-b","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.044900,same
+leading-blanks,"-b","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",3.368916,reference
+leading-blanks,"-b","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.143031,same
+leading-blanks,"-b","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.794762,reference
+leading-blanks,"-b","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.052944,same
+fields,"-t , -k 2,2n -k 1,1","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.044603,reference
+fields,"-t , -k 2,2n -k 1,1","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.226075,same
+fields,"-t , -k 2,2n -k 1,1","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.312858,reference
+fields,"-t , -k 2,2n -k 1,1","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.069434,same
+fields,"-t , -k 2,2n -k 1,1","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.482584,reference
+fields,"-t , -k 2,2n -k 1,1","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.254815,same
+fields,"-t , -k 2,2n -k 1,1","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.368090,reference
+fields,"-t , -k 2,2n -k 1,1","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.074217,same
+blank-fields,"-k 2","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.160474,reference
+blank-fields,"-k 2","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.129542,same
+blank-fields,"-k 2","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.331797,reference
+blank-fields,"-k 2","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.053450,same
+blank-fields,"-k 2","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",5.642468,reference
+blank-fields,"-k 2","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.199352,same
+blank-fields,"-k 2","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.197250,reference
+blank-fields,"-k 2","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.064042,same
+numeric-with-key,"-n -t , -k 2","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.998954,reference
+numeric-with-key,"-n -t , -k 2","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.201718,same
+numeric-with-key,"-n -t , -k 2","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.301095,reference
+numeric-with-key,"-n -t , -k 2","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.068664,same
+numeric-with-key,"-n -t , -k 2","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.972456,reference
+numeric-with-key,"-n -t , -k 2","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.179420,same
+numeric-with-key,"-n -t , -k 2","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.300290,reference
+numeric-with-key,"-n -t , -k 2","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.064562,same
+version-with-key,"-k 2V","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.858759,reference
+version-with-key,"-k 2V","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.298632,same
+version-with-key,"-k 2V","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.607466,reference
+version-with-key,"-k 2V","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.093065,same
+version-with-key,"-k 2V","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.863888,reference
+version-with-key,"-k 2V","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.297199,same
+version-with-key,"-k 2V","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.606367,reference
+version-with-key,"-k 2V","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.094991,same
+stable,"-s -t , -k 1,1","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.970436,reference
+stable,"-s -t , -k 1,1","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.096470,same
+stable,"-s -t , -k 1,1","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.240194,reference
+stable,"-s -t , -k 1,1","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.046046,same
+stable,"-s -t , -k 1,1","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.713382,reference
+stable,"-s -t , -k 1,1","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.149592,same
+stable,"-s -t , -k 1,1","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.522108,reference
+stable,"-s -t , -k 1,1","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.061277,same
+zero-terminated,"-z","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.243939,reference
+zero-terminated,"-z","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.060962,same
+zero-terminated,"-z","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.118569,reference
+zero-terminated,"-z","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.032645,same
+zero-terminated,"-z","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.165934,reference
+zero-terminated,"-z","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.172527,same
+zero-terminated,"-z","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.855109,reference
+zero-terminated,"-z","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.057300,same
+merge,"-m","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.081593,reference
+merge,"-m","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.053185,same
+merge,"-m","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.075776,reference
+merge,"-m","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.010671,same
+merge,"-m","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.712862,reference
+merge,"-m","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.048277,same
+merge,"-m","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.715120,reference
+merge,"-m","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.023992,same
+merge-with-keys,"-m -t , -k 1,1 -k 2","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.309889,reference
+merge-with-keys,"-m -t , -k 1,1 -k 2","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.055231,same
+merge-with-keys,"-m -t , -k 1,1 -k 2","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.309284,reference
+merge-with-keys,"-m -t , -k 1,1 -k 2","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.018489,same
+merge-with-keys,"-m -t , -k 1,1 -k 2","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.830257,reference
+merge-with-keys,"-m -t , -k 1,1 -k 2","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.417569,same
+merge-with-keys,"-m -t , -k 1,1 -k 2","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.830028,reference
+merge-with-keys,"-m -t , -k 1,1 -k 2","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.081112,same
+check,"-c","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.014086,reference
+check,"-c","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.004871,same
+check,"-c","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.014683,reference
+check,"-c","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.002047,same
+check,"-c","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.695359,reference
+check,"-c","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.028159,same
+check,"-c","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.696590,reference
+check,"-c","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.008736,same
+check-blanks,"-c -b","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.036655,reference
+check-blanks,"-c -b","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.009861,same
+check-blanks,"-c -b","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.037676,reference
+check-blanks,"-c -b","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.003418,same
+check-blanks,"-c -b","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.156753,reference
+check-blanks,"-c -b","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.050895,same
+check-blanks,"-c -b","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.157878,reference
+check-blanks,"-c -b","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.015385,same
+check-quiet,"-C","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.014072,reference
+check-quiet,"-C","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.004819,same
+check-quiet,"-C","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.014759,reference
+check-quiet,"-C","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.002047,same
+check-quiet,"-C","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.695647,reference
+check-quiet,"-C","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.028060,same
+check-quiet,"-C","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.695676,reference
+check-quiet,"-C","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.008695,same
+debug,"--debug -n","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.443147,reference
+debug,"--debug -n","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.151069,same
+debug,"--debug -n","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.332288,reference
+debug,"--debug -n","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.083097,same
+debug,"--debug -n","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.441628,reference
+debug,"--debug -n","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.158316,same
+debug,"--debug -n","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.330231,reference
+debug,"--debug -n","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.084245,same
+files0-from,"--files0-from={list}","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.241514,reference
+files0-from,"--files0-from={list}","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.061706,same
+files0-from,"--files0-from={list}","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.117815,reference
+files0-from,"--files0-from={list}","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.034846,same
+files0-from,"--files0-from={list}","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.161178,reference
+files0-from,"--files0-from={list}","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.171873,same
+files0-from,"--files0-from={list}","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.854609,reference
+files0-from,"--files0-from={list}","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.058988,same
+output,"-o {out}","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.347463,reference
+output,"-o {out}","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.077689,same
+output,"-o {out}","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.249248,reference
+output,"-o {out}","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.051536,same
+output,"-o {out}","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.242113,reference
+output,"-o {out}","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.174696,same
+output,"-o {out}","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.941565,reference
+output,"-o {out}","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.071278,same
+external,"-S 1M -T {tmp}","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.226778,reference
+external,"-S 1M -T {tmp}","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.093272,same
+external,"-S 1M -T {tmp}","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.144794,reference
+external,"-S 1M -T {tmp}","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.026575,same
+external,"-S 1M -T {tmp}","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.424822,reference
+external,"-S 1M -T {tmp}","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.143502,same
+external,"-S 1M -T {tmp}","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",1.442806,reference
+external,"-S 1M -T {tmp}","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.059665,same
+external-batch,"-S 1M --batch-size=4 -T {tmp}","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.278413,reference
+external-batch,"-S 1M --batch-size=4 -T {tmp}","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.111055,same
+external-batch,"-S 1M --batch-size=4 -T {tmp}","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.192821,reference
+external-batch,"-S 1M --batch-size=4 -T {tmp}","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.106000,same
+external-batch,"-S 1M --batch-size=4 -T {tmp}","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.878185,reference
+external-batch,"-S 1M --batch-size=4 -T {tmp}","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.236271,same
+external-batch,"-S 1M --batch-size=4 -T {tmp}","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.896700,reference
+external-batch,"-S 1M --batch-size=4 -T {tmp}","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.199260,same
+external-compressed,"-S 1M --compress-program=gzip -T {tmp}","C",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.765613,reference
+external-compressed,"-S 1M --compress-program=gzip -T {tmp}","C",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.416631,same
+external-compressed,"-S 1M --compress-program=gzip -T {tmp}","C",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",0.764412,reference
+external-compressed,"-S 1M --compress-program=gzip -T {tmp}","C",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.189105,same
+external-compressed,"-S 1M --compress-program=gzip -T {tmp}","en_US.UTF-8",1,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.079018,reference
+external-compressed,"-S 1M --compress-program=gzip -T {tmp}","en_US.UTF-8",1,1000000,3,5,snelsort,"snelsort 1.0.0",0.558933,same
+external-compressed,"-S 1M --compress-program=gzip -T {tmp}","en_US.UTF-8",default,1000000,3,5,uutils,"sort (uutils coreutils) 0.10.0",2.090841,reference
+external-compressed,"-S 1M --compress-program=gzip -T {tmp}","en_US.UTF-8",default,1000000,3,5,snelsort,"snelsort 1.0.0",0.297596,same
+tiny,"","C",1,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.007927,reference
+tiny,"","C",1,16,3,200,snelsort,"snelsort 1.0.0",0.003105,same
+tiny,"","C",default,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.003815,reference
+tiny,"","C",default,16,3,200,snelsort,"snelsort 1.0.0",0.001422,same
+tiny,"","en_US.UTF-8",1,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.007764,reference
+tiny,"","en_US.UTF-8",1,16,3,200,snelsort,"snelsort 1.0.0",0.003174,same
+tiny,"","en_US.UTF-8",default,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.004917,reference
+tiny,"","en_US.UTF-8",default,16,3,200,snelsort,"snelsort 1.0.0",0.001816,same
+small,"","C",1,2000,3,50,uutils,"sort (uutils coreutils) 0.10.0",0.006464,reference
+small,"","C",1,2000,3,50,snelsort,"snelsort 1.0.0",0.002562,same
+small,"","C",default,2000,3,50,uutils,"sort (uutils coreutils) 0.10.0",0.006030,reference
+small,"","C",default,2000,3,50,snelsort,"snelsort 1.0.0",0.002203,same
+small,"","en_US.UTF-8",1,2000,3,50,uutils,"sort (uutils coreutils) 0.10.0",0.015114,reference
+small,"","en_US.UTF-8",1,2000,3,50,snelsort,"snelsort 1.0.0",0.004227,same
+small,"","en_US.UTF-8",default,2000,3,50,uutils,"sort (uutils coreutils) 0.10.0",0.014572,reference
+small,"","en_US.UTF-8",default,2000,3,50,snelsort,"snelsort 1.0.0",0.003814,same
+tiny-numeric,"-n","C",1,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.006883,reference
+tiny-numeric,"-n","C",1,16,3,200,snelsort,"snelsort 1.0.0",0.002794,same
+tiny-numeric,"-n","C",default,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.004545,reference
+tiny-numeric,"-n","C",default,16,3,200,snelsort,"snelsort 1.0.0",0.001705,same
+tiny-numeric,"-n","en_US.UTF-8",1,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.007147,reference
+tiny-numeric,"-n","en_US.UTF-8",1,16,3,200,snelsort,"snelsort 1.0.0",0.002848,same
+tiny-numeric,"-n","en_US.UTF-8",default,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.004152,reference
+tiny-numeric,"-n","en_US.UTF-8",default,16,3,200,snelsort,"snelsort 1.0.0",0.001548,same
+tiny-fields,"-t , -k 2,2","C",1,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.004990,reference
+tiny-fields,"-t , -k 2,2","C",1,16,3,200,snelsort,"snelsort 1.0.0",0.001987,same
+tiny-fields,"-t , -k 2,2","C",default,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.004127,reference
+tiny-fields,"-t , -k 2,2","C",default,16,3,200,snelsort,"snelsort 1.0.0",0.001554,same
+tiny-fields,"-t , -k 2,2","en_US.UTF-8",1,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.008122,reference
+tiny-fields,"-t , -k 2,2","en_US.UTF-8",1,16,3,200,snelsort,"snelsort 1.0.0",0.003237,same
+tiny-fields,"-t , -k 2,2","en_US.UTF-8",default,16,3,200,uutils,"sort (uutils coreutils) 0.10.0",0.004576,reference
+tiny-fields,"-t , -k 2,2","en_US.UTF-8",default,16,3,200,snelsort,"snelsort 1.0.0",0.001705,same
