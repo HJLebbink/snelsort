@@ -1,0 +1,69 @@
+# The checks of docs/code-style.md on x86-64 Linux, against the released uutils coreutils.
+# The build follows README.md, section "Build": a clone of sortnet-mlir stands beside the clone
+# of snelsort.
+name: Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      long:
+        description: Also compare thirty times the drawn cases
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  x86-64-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Processor
+        run: |
+          lscpu | grep -E '^(Model name|CPU\(s\)|Thread)'; free -m | head -2
+          grep -m1 '^flags' /proc/cpuinfo | grep -oE 'avx512_?[a-z0-9]+|avx2|sse4_2|bmi2' | paste -sd' '
+
+      - uses: actions/checkout@v7
+        with:
+          path: snelsort
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: HJLebbink/sortnet-mlir
+          path: sortnet-mlir
+          persist-credentials: false
+
+      - name: Install uutils sort and the locales
+        run: |
+          release=coreutils-0.10.0-x86_64-unknown-linux-gnu
+          curl -sSfLO "https://github.com/uutils/coreutils/releases/download/0.10.0/$release.tar.gz"
+          echo "b6169142090587b95e7aee3e47185aa3bb2aa4578b31578c9f4142fb06ed5487  $release.tar.gz" | sha256sum --check
+          tar -xzf "$release.tar.gz"
+          mkdir uutils
+          ln -s "$PWD/$release/coreutils" uutils/uu-sort
+          uutils/uu-sort --version | head -1
+          echo "$PWD/uutils" >> "$GITHUB_PATH"
+          languages='de_AT de_BE de_CH de_DE en_CA en_GB en_US es_ES es_MX fr_CA fr_CH fr_FR it_IT ja_JP ko_KR pt_BR pt_PT ru_RU zh_CN zh_TW'
+          sudo locale-gen $(printf '%s.UTF-8 ' $languages) > /dev/null
+          locale -a | grep -c utf8
+
+      - name: Fetch the generated sort functions
+        working-directory: sortnet-mlir
+        run: cargo xtask fetch
+
+      - name: Layout and lints
+        working-directory: snelsort
+        run: |
+          cargo fmt -- --check
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      - name: Tests
+        working-directory: snelsort
+        run: cargo test --locked --workspace --no-fail-fast
+
+      - name: Thirty times the drawn cases
+        if: inputs.long
+        working-directory: snelsort
+        run: cargo test --locked -p snelsort --test drawn -- --ignored

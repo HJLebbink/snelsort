@@ -18,7 +18,9 @@ include = ["/LICENSE-*", "/src/**/*.rs"]
 # hexadecimal number of `-g` and the hash of `-R`, so one input gives one order in both programs.
 [dependencies]
 sortnet-mlir = { workspace = true }
+anstyle = "1"
 bigdecimal = "=0.4.10"
+clap = { version = "4.5", features = ["derive"] }
 foldhash = { version = "=0.2.0", default-features = false }
 # The feature `unstable` opens `write_sort_key_utf8_to`, which writes a sort key behind a key
 # without an allocation for each line.

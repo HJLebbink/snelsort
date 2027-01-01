@@ -1,0 +1,496 @@
+test_clap_localization_invalid_value	LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 S -k invalid
+test_clap_localization_invalid_value	LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8 S -k invalid
+test_human_numeric_blank_thousands_sep_locale	printf '1 1k 1 M 4 003 1M\n2k 2M 2 k 4 002 2\n3M 3 3 G 4 001 3k\n' > blank-thousands.txt; LC_ALL=C S -h -k 1 blank-thousands.txt
+test_human_numeric_blank_thousands_sep_locale	printf '1 1k 1 M 4 003 1M\n2k 2M 2 k 4 002 2\n3M 3 3 G 4 001 3k\n' > blank-thousands.txt; LC_ALL=C S -h -k 2 blank-thousands.txt
+test_human_numeric_blank_thousands_sep_locale	printf '1 1k 1 M 4 003 1M\n2k 2M 2 k 4 002 2\n3M 3 3 G 4 001 3k\n' > blank-thousands.txt; LC_ALL=C S -h -k 3 blank-thousands.txt
+test_human_numeric_blank_thousands_sep_locale	printf '1 1k 1 M 4 003 1M\n2k 2M 2 k 4 002 2\n3M 3 3 G 4 001 3k\n' > blank-thousands.txt; LC_ALL=C S -h -k 5 blank-thousands.txt
+test_buffer_sizes	S -n -S 0 ext_sort.txt
+test_buffer_sizes	S -n -S 50K ext_sort.txt
+test_buffer_sizes	S -n -S 50k ext_sort.txt
+test_buffer_sizes	S -n -S 1M ext_sort.txt
+test_buffer_sizes	S -n -S 100M ext_sort.txt
+test_buffer_sizes	S -n -S 0% ext_sort.txt
+test_buffer_sizes	S -n -S 10% ext_sort.txt
+test_buffer_sizes	S -n -S 1000G ext_sort.txt
+test_buffer_sizes	S -n -S 10T ext_sort.txt
+test_invalid_buffer_size	S -S asd
+test_invalid_buffer_size	S -S 100f
+test_invalid_buffer_size	S -S 0x123%
+test_invalid_buffer_size	S -n -S 1Y ext_sort.txt
+test_legacy_plus_minus_accepts_when_modern_posix2	printf 'aa\nbb\n' > input.txt; _POSIX2_VERSION=200809 S +0.18446744073709551615R input.txt
+test_legacy_plus_minus_accepts_with_size_max	printf 'aa\nbb\n' > input.txt; _POSIX2_VERSION=200809 S +1 -1.18446744073709551615R input.txt
+test_ext_sort_stable	S -n --stable -S 0M ext_stable.txt
+test_ext_sort_zero_terminated	S -z -S 10K zero-terminated.txt
+test_months_whitespace	S months-whitespace.txt -M
+test_months_whitespace	S months-whitespace.txt -M --debug
+test_months_whitespace	S months-whitespace.txt --month-sort
+test_months_whitespace	S months-whitespace.txt --month-sort --debug
+test_months_whitespace	S months-whitespace.txt --sort=month
+test_months_whitespace	S months-whitespace.txt --sort=month --debug
+test_months_whitespace	S months-whitespace.txt --sort=mont
+test_months_whitespace	S months-whitespace.txt --sort=mont --debug
+test_months_whitespace	S months-whitespace.txt --sort=m
+test_months_whitespace	S months-whitespace.txt --sort=m --debug
+test_version_empty_lines	S version-empty-lines.txt -V
+test_version_empty_lines	S version-empty-lines.txt -V --debug
+test_version_empty_lines	S version-empty-lines.txt --version-sort
+test_version_empty_lines	S version-empty-lines.txt --version-sort --debug
+test_parallel_invalid	S --parallel=0
+test_parallel_invalid	S --parallel=NaN
+test_version_sort_unstable	printf '0.1\n0.02\n0.2\n0.002\n0.3\n' | S --sort=version
+test_version_sort_unstable	printf '0.1\n0.02\n0.2\n0.002\n0.3\n' | S --sort=versio
+test_version_sort_unstable	printf '0.1\n0.02\n0.2\n0.002\n0.3\n' | S --sort=v
+test_version_sort_stable	printf '0.1\n0.02\n0.2\n0.002\n0.3\n' | S --stable --sort=version
+test_ignore_case_orders_punctuation_after_letters	printf 'A\na\n_\n' | S -f
+test_ignore_case_unique_orders_punctuation_after_letters	printf 'a\n_\n' | S -fu
+test_human_numeric_whitespace	S human-numeric-whitespace.txt -h
+test_human_numeric_whitespace	S human-numeric-whitespace.txt -h --debug
+test_human_numeric_whitespace	S human-numeric-whitespace.txt --human-numeric-sort
+test_human_numeric_whitespace	S human-numeric-whitespace.txt --human-numeric-sort --debug
+test_human_numeric_whitespace	S human-numeric-whitespace.txt --sort=human-numeric
+test_human_numeric_whitespace	S human-numeric-whitespace.txt --sort=human-numeric --debug
+test_human_numeric_whitespace	S human-numeric-whitespace.txt --sort=human-numeri
+test_human_numeric_whitespace	S human-numeric-whitespace.txt --sort=human-numeri --debug
+test_human_numeric_whitespace	S human-numeric-whitespace.txt --sort=human
+test_human_numeric_whitespace	S human-numeric-whitespace.txt --sort=human --debug
+test_human_numeric_whitespace	S human-numeric-whitespace.txt --sort=h
+test_human_numeric_whitespace	S human-numeric-whitespace.txt --sort=h --debug
+test_ext_sort_as64_bailout	S -g '-S 5K' multiple_decimals_general.txt
+test_multiple_decimals_general	S multiple_decimals_general.txt -g
+test_multiple_decimals_general	S multiple_decimals_general.txt -g --debug
+test_multiple_decimals_general	S multiple_decimals_general.txt --general-numeric-sort
+test_multiple_decimals_general	S multiple_decimals_general.txt --general-numeric-sort --debug
+test_multiple_decimals_general	S multiple_decimals_general.txt --sort=general-numeric
+test_multiple_decimals_general	S multiple_decimals_general.txt --sort=general-numeric --debug
+test_multiple_decimals_general	S multiple_decimals_general.txt --sort=general-numeri
+test_multiple_decimals_general	S multiple_decimals_general.txt --sort=general-numeri --debug
+test_multiple_decimals_general	S multiple_decimals_general.txt --sort=general
+test_multiple_decimals_general	S multiple_decimals_general.txt --sort=general --debug
+test_multiple_decimals_general	S multiple_decimals_general.txt --sort=g
+test_multiple_decimals_general	S multiple_decimals_general.txt --sort=g --debug
+test_multiple_decimals_numeric	S multiple_decimals_numeric.txt -n
+test_multiple_decimals_numeric	S multiple_decimals_numeric.txt -n --debug
+test_multiple_decimals_numeric	S multiple_decimals_numeric.txt --numeric-sort
+test_multiple_decimals_numeric	S multiple_decimals_numeric.txt --numeric-sort --debug
+test_multiple_decimals_numeric	S multiple_decimals_numeric.txt --sort=numeric
+test_multiple_decimals_numeric	S multiple_decimals_numeric.txt --sort=numeric --debug
+test_multiple_decimals_numeric	S multiple_decimals_numeric.txt --sort=n
+test_multiple_decimals_numeric	S multiple_decimals_numeric.txt --sort=n --debug
+test_multiple_groupings_numeric	S multiple_groupings_numeric.txt -n
+test_multiple_groupings_numeric	S multiple_groupings_numeric.txt -n --debug
+test_multiple_groupings_numeric	S multiple_groupings_numeric.txt --numeric-sort
+test_multiple_groupings_numeric	S multiple_groupings_numeric.txt --numeric-sort --debug
+test_multiple_groupings_numeric	S multiple_groupings_numeric.txt --sort=numeric
+test_multiple_groupings_numeric	S multiple_groupings_numeric.txt --sort=numeric --debug
+test_multiple_groupings_numeric	S multiple_groupings_numeric.txt --sort=n
+test_multiple_groupings_numeric	S multiple_groupings_numeric.txt --sort=n --debug
+test_numeric_with_trailing_invalid_chars	S numeric_trailing_chars.txt -n
+test_numeric_with_trailing_invalid_chars	S numeric_trailing_chars.txt -n --debug
+test_numeric_with_trailing_invalid_chars	S numeric_trailing_chars.txt --numeric-sort
+test_numeric_with_trailing_invalid_chars	S numeric_trailing_chars.txt --numeric-sort --debug
+test_numeric_with_trailing_invalid_chars	S numeric_trailing_chars.txt --sort=numeric
+test_numeric_with_trailing_invalid_chars	S numeric_trailing_chars.txt --sort=numeric --debug
+test_numeric_sort_rejects_leading_plus_sign	printf '+1\n+10\n+2\n' | S -n
+test_check_zero_terminated_failure	S -z -c zero-terminated.txt
+test_check_zero_terminated_success	S -z zero-terminated.txt > zero-terminated.sorted; S -z -c zero-terminated.sorted
+test_random_shuffle_len	S default_unsorted_ints.txt > default_unsorted_ints.sorted; S -R default_unsorted_ints.sorted | sort
+test_random_shuffle_contains_all_lines	S default_unsorted_ints.txt > default_unsorted_ints.sorted; S -R default_unsorted_ints.sorted | sort
+test_random_shuffle_two_runs_not_the_same	S default_unsorted_ints.txt > default_unsorted_ints.sorted; S -R default_unsorted_ints.sorted | sort
+test_random_shuffle_two_runs_not_the_same	S default_unsorted_ints.txt > default_unsorted_ints.sorted; S -k1,1R default_unsorted_ints.sorted | sort
+test_random_ignore_case	printf 'ABC\nABc\nAbC\nAbc\naBC\naBc\nabC\nabc\n' | S -fR
+test_numeric_floats_and_ints	S numeric_floats_and_ints.txt -n
+test_numeric_floats_and_ints	S numeric_floats_and_ints.txt -n --debug
+test_numeric_floats_and_ints	S numeric_floats_and_ints.txt --numeric-sort
+test_numeric_floats_and_ints	S numeric_floats_and_ints.txt --numeric-sort --debug
+test_numeric_floats_and_ints	S numeric_floats_and_ints.txt --sort=numeric
+test_numeric_floats_and_ints	S numeric_floats_and_ints.txt --sort=numeric --debug
+test_numeric_floats	S numeric_floats.txt -n
+test_numeric_floats	S numeric_floats.txt -n --debug
+test_numeric_floats	S numeric_floats.txt --numeric-sort
+test_numeric_floats	S numeric_floats.txt --numeric-sort --debug
+test_numeric_floats	S numeric_floats.txt --sort=numeric
+test_numeric_floats	S numeric_floats.txt --sort=numeric --debug
+test_numeric_floats_with_nan	S numeric_floats_with_nan.txt -n
+test_numeric_floats_with_nan	S numeric_floats_with_nan.txt -n --debug
+test_numeric_floats_with_nan	S numeric_floats_with_nan.txt --numeric-sort
+test_numeric_floats_with_nan	S numeric_floats_with_nan.txt --numeric-sort --debug
+test_numeric_floats_with_nan	S numeric_floats_with_nan.txt --sort=numeric
+test_numeric_floats_with_nan	S numeric_floats_with_nan.txt --sort=numeric --debug
+test_numeric_unfixed_floats	S numeric_unfixed_floats.txt -n
+test_numeric_unfixed_floats	S numeric_unfixed_floats.txt -n --debug
+test_numeric_unfixed_floats	S numeric_unfixed_floats.txt --numeric-sort
+test_numeric_unfixed_floats	S numeric_unfixed_floats.txt --numeric-sort --debug
+test_numeric_unfixed_floats	S numeric_unfixed_floats.txt --sort=numeric
+test_numeric_unfixed_floats	S numeric_unfixed_floats.txt --sort=numeric --debug
+test_numeric_fixed_floats	S numeric_fixed_floats.txt -n
+test_numeric_fixed_floats	S numeric_fixed_floats.txt -n --debug
+test_numeric_fixed_floats	S numeric_fixed_floats.txt --numeric-sort
+test_numeric_fixed_floats	S numeric_fixed_floats.txt --numeric-sort --debug
+test_numeric_fixed_floats	S numeric_fixed_floats.txt --sort=numeric
+test_numeric_fixed_floats	S numeric_fixed_floats.txt --sort=numeric --debug
+test_numeric_unsorted_ints	S numeric_unsorted_ints.txt -n
+test_numeric_unsorted_ints	S numeric_unsorted_ints.txt -n --debug
+test_numeric_unsorted_ints	S numeric_unsorted_ints.txt --numeric-sort
+test_numeric_unsorted_ints	S numeric_unsorted_ints.txt --numeric-sort --debug
+test_numeric_unsorted_ints	S numeric_unsorted_ints.txt --sort=numeric
+test_numeric_unsorted_ints	S numeric_unsorted_ints.txt --sort=numeric --debug
+test_human_block_sizes	S human_block_sizes.txt -h
+test_human_block_sizes	S human_block_sizes.txt -h --debug
+test_human_block_sizes	S human_block_sizes.txt --human-numeric-sort
+test_human_block_sizes	S human_block_sizes.txt --human-numeric-sort --debug
+test_human_block_sizes	S human_block_sizes.txt --sort=human-numeric
+test_human_block_sizes	S human_block_sizes.txt --sort=human-numeric --debug
+test_month_default	S month_default.txt -M
+test_month_default	S month_default.txt -M --debug
+test_month_default	S month_default.txt --month-sort
+test_month_default	S month_default.txt --month-sort --debug
+test_month_default	S month_default.txt --sort=month
+test_month_default	S month_default.txt --sort=month --debug
+test_month_stable	S month_stable.txt -Ms
+test_month_stable	S month_stable.txt -Ms --debug
+test_default_unsorted_ints	S default_unsorted_ints.txt
+test_default_unsorted_ints	S default_unsorted_ints.txt --debug
+test_numeric_unique_ints	S numeric_unsorted_ints_unique.txt -nu
+test_numeric_unique_ints	S numeric_unsorted_ints_unique.txt -nu --debug
+test_version	S version.txt -V
+test_version	S version.txt -V --debug
+test_ignore_case	S ignore_case.txt -f
+test_ignore_case	S ignore_case.txt -f --debug
+test_dictionary_order	S dictionary_order.txt -d
+test_dictionary_order	S dictionary_order.txt -d --debug
+test_dictionary_order2	printf 'a\360\237\221\246\360\237\217\273aa\tb\naaaa\tb' | S -d
+test_non_printing_chars	printf 'a\360\237\221\246\360\237\217\273aa\naaaa' | S -i
+test_exponents_general	S exponents_general.txt -g
+test_exponents_general	S exponents_general.txt -g --debug
+test_exponents_positive_general	printf '1\n2e3\n1e-5' | S -g
+test_exponents_positive_numeric	S exponents-positive-numeric.txt -n
+test_exponents_positive_numeric	S exponents-positive-numeric.txt -n --debug
+test_exponents_positive_numeric	S exponents-positive-numeric.txt --numeric-sort
+test_exponents_positive_numeric	S exponents-positive-numeric.txt --numeric-sort --debug
+test_exponents_positive_numeric	S exponents-positive-numeric.txt --sort=numeric
+test_exponents_positive_numeric	S exponents-positive-numeric.txt --sort=numeric --debug
+test_months_dedup	S months-dedup.txt -Mu
+test_months_dedup	S months-dedup.txt -Mu --debug
+test_mixed_floats_ints_chars_numeric	S mixed_floats_ints_chars_numeric.txt -n
+test_mixed_floats_ints_chars_numeric	S mixed_floats_ints_chars_numeric.txt -n --debug
+test_mixed_floats_ints_chars_numeric	S mixed_floats_ints_chars_numeric.txt --numeric-sort
+test_mixed_floats_ints_chars_numeric	S mixed_floats_ints_chars_numeric.txt --numeric-sort --debug
+test_mixed_floats_ints_chars_numeric	S mixed_floats_ints_chars_numeric.txt --sort=numeric
+test_mixed_floats_ints_chars_numeric	S mixed_floats_ints_chars_numeric.txt --sort=numeric --debug
+test_mixed_floats_ints_chars_numeric_unique	S mixed_floats_ints_chars_numeric_unique.txt -nu
+test_mixed_floats_ints_chars_numeric_unique	S mixed_floats_ints_chars_numeric_unique.txt -nu --debug
+test_words_unique	S words_unique.txt -u
+test_words_unique	S words_unique.txt -u --debug
+test_numeric_unique	S numeric_unique.txt -nu
+test_numeric_unique	S numeric_unique.txt -nu --debug
+test_mixed_floats_ints_chars_numeric_reverse	S mixed_floats_ints_chars_numeric_unique_reverse.txt -nur
+test_mixed_floats_ints_chars_numeric_reverse	S mixed_floats_ints_chars_numeric_unique_reverse.txt -nur --debug
+test_mixed_floats_ints_chars_numeric_stable	S mixed_floats_ints_chars_numeric_stable.txt -ns
+test_mixed_floats_ints_chars_numeric_stable	S mixed_floats_ints_chars_numeric_stable.txt -ns --debug
+test_numeric_floats_and_ints2	printf '1.444\n8.013\n1\n-8\n1.04\n-1' | S -n
+test_numeric_floats_and_ints2	printf '1.444\n8.013\n1\n-8\n1.04\n-1' | S --numeric-sort
+test_numeric_floats2	printf '1.444\n8.013\n1.58590\n-8.90880\n1.040000000\n-.05' | S -n
+test_numeric_floats2	printf '1.444\n8.013\n1.58590\n-8.90880\n1.040000000\n-.05' | S --numeric-sort
+test_numeric_floats_with_nan2	S numeric-floats-with-nan2.txt -n
+test_numeric_floats_with_nan2	S numeric-floats-with-nan2.txt -n --debug
+test_numeric_floats_with_nan2	S numeric-floats-with-nan2.txt --numeric-sort
+test_numeric_floats_with_nan2	S numeric-floats-with-nan2.txt --numeric-sort --debug
+test_numeric_floats_with_nan2	S numeric-floats-with-nan2.txt --sort=numeric
+test_numeric_floats_with_nan2	S numeric-floats-with-nan2.txt --sort=numeric --debug
+test_human_block_sizes2	printf '8981K\n909991M\n-8T\n21G\n0.8M' | S -h
+test_human_block_sizes2	printf '8981K\n909991M\n-8T\n21G\n0.8M' | S --human-numeric-sort
+test_human_block_sizes2	printf '8981K\n909991M\n-8T\n21G\n0.8M' | S --sort=human-numeric
+test_human_numeric_zero_stable	printf '0M\n0K\n-0K\n-P\n-0M\n' | S -hs
+test_month_default2	printf 'JAn\nMAY\n000may\nJun\nFeb' | S -M
+test_month_default2	printf 'JAn\nMAY\n000may\nJun\nFeb' | S --month-sort
+test_month_default2	printf 'JAn\nMAY\n000may\nJun\nFeb' | S --sort=month
+test_month_sort_french_locale	printf 'mai\nd\303\251c.\njanv.\njuin\nf\303\251vr.\nmars\navril\njuil.\nao\303\273t\nsept.\noct.\nnov.\n' | LC_ALL=fr_FR.UTF-8 S -M
+test_month_sort_hungarian_locale	printf 'm\303\241j\ndec\njan\nj\303\272n\nfebr\nm\303\241rc\n\303\241pr\nj\303\272l\naug\nszept\nokt\nnov\n' | LC_ALL=hu_HU.UTF-8 S -M
+test_month_sort_french_embedded_blanks	printf 'juin\nav   ril\nmars\n' | LC_ALL=fr_FR.UTF-8 S -M
+test_month_sort_japanese_locale	printf '5\346\234\210\n12\346\234\210\n1\346\234\210\n6\346\234\210\n2\346\234\210\n3\346\234\210\n4\346\234\210\n7\346\234\210\n8\346\234\210\n9\346\234\210\n10\346\234\210\n11\346\234\210\n' | LC_ALL=ja_JP.UTF-8 S -M
+test_default_unsorted_ints2	printf '9\n1909888\n000\n1\n2' | S
+test_numeric_unique_ints2	printf '9\n9\n8\n1\n' | S -nu
+test_keys_open_ended	S keys_open_ended.txt -k 2.3
+test_keys_open_ended	S keys_open_ended.txt -k 2.3 --debug
+test_keys_closed_range	S keys_closed_range.txt -k 2.2,2.2
+test_keys_closed_range	S keys_closed_range.txt -k 2.2,2.2 --debug
+test_keys_multiple_ranges	S keys_multiple_ranges.txt -k 2,2 -k 3,3
+test_keys_multiple_ranges	S keys_multiple_ranges.txt -k 2,2 -k 3,3 --debug
+test_keys_no_field_match	S keys_no_field_match.txt -k 4,4
+test_keys_no_field_match	S keys_no_field_match.txt -k 4,4 --debug
+test_keys_no_char_match	S keys_no_char_match.txt -k 1.2
+test_keys_no_char_match	S keys_no_char_match.txt -k 1.2 --debug
+test_keys_custom_separator	S keys_custom_separator.txt -k 2.2,2.2 -t x
+test_keys_custom_separator	S keys_custom_separator.txt -k 2.2,2.2 -t x --debug
+test_keys_invalid_field	S -k 1.
+test_keys_invalid_field_option	S -k 1.1x
+test_keys_invalid_field_zero	S -k 0.1
+test_keys_invalid_char_zero	S -k 1.0
+test_keys_invalid_number_formats	S -k 0
+test_keys_invalid_number_formats	S -k 2.,3
+test_keys_invalid_number_formats	S -k 2,
+test_keys_invalid_number_formats	S -k 1.1,-k0
+test_incompatible_options	S -hn
+test_incompatible_options	S -in
+test_incompatible_options	S -nR
+test_incompatible_options	S -dfgiMnR
+test_incompatible_options	S --sort=random -n
+test_incompatible_options	S -c -o out
+test_incompatible_options	S -C -o out
+test_incompatible_options	S -c -C
+test_keys_with_options	printf 'aa 3 cc\ndd 1 ff\ngg 2 cc\n' | S -k 2,2n
+test_keys_with_options	printf 'aa 3 cc\ndd 1 ff\ngg 2 cc\n' | S -k 2n,2
+test_keys_with_options	printf 'aa 3 cc\ndd 1 ff\ngg 2 cc\n' | S -k 2,2 -n
+test_keys_with_options_blanks_start	printf 'aa   3 cc\ndd  1 ff\ngg         2 cc\n' | S -k 2b,2
+test_keys_with_options_blanks_start	printf 'aa   3 cc\ndd  1 ff\ngg         2 cc\n' | S -k 2,2 -b
+test_keys_blanks_with_char_idx	S keys_blanks.txt -k 1.2b
+test_keys_blanks_with_char_idx	S keys_blanks.txt -k 1.2b --debug
+test_keys_with_options_blanks_end	printf 'a  b\na b\na   b\n' | S -k 1,2.1b -s
+test_keys_stable	printf 'a  b\na b\na   b\n' | S -k 1,2.1 -s
+test_keys_empty_match	printf 'a a a a\naaaa\n' | S -k 1,1 -t a
+test_keys_negative_size_match	S keys_negative_size.txt -k 3,1
+test_keys_negative_size_match	S keys_negative_size.txt -k 3,1 --debug
+test_keys_ignore_flag	S keys_ignore_flag.txt -k 1n -b
+test_keys_ignore_flag	S keys_ignore_flag.txt -k 1n -b --debug
+test_does_not_inherit_key_settings	printf ' 1\n2\n   10\n' | S -k 1b -n
+test_inherits_key_settings	printf ' 1\n2\n   10\n' | S -k 1 -n
+test_zero_terminated	S zero-terminated.txt -z
+test_zero_terminated	S zero-terminated.txt -z --debug
+test_multiple_files	S -n multiple_files1.txt multiple_files2.txt
+test_merge_interleaved	S -m merge_ints_interleaved_1.txt merge_ints_interleaved_2.txt merge_ints_interleaved_3.txt
+test_merge_preserves_long_lines	for c in a b c; do printf '%032000d\n' 0 | tr 0 $c; done > long-lines.txt; S -m long-lines.txt
+test_merge_write_error_does_not_panic	seq -f %06.0f 0 99999 | tee a.txt > b.txt; S -m a.txt b.txt > /dev/full
+test_merge_unique	S -m --unique merge_ints_interleaved_1.txt merge_ints_interleaved_2.txt merge_ints_interleaved_3.txt merge_ints_interleaved_3.txt merge_ints_interleaved_2.txt merge_ints_interleaved_1.txt
+test_merge_stable	S -m --stable -n merge_stable_1.txt merge_stable_2.txt
+test_merge_reversed	S -m --reverse merge_ints_reversed_1.txt merge_ints_reversed_2.txt merge_ints_reversed_3.txt
+test_pipe	printf 'one\ntwo\nfour' | S
+test_check	S -c check_fail.txt --buffer-size=10b
+test_check	S -n multiple_files1.txt multiple_files2.txt > multiple_files.sorted; S -c multiple_files.sorted
+test_check	S --check check_fail.txt --buffer-size=10b
+test_check	S -n multiple_files1.txt multiple_files2.txt > multiple_files.sorted; S --check multiple_files.sorted
+test_check	S --check=diagnose-first check_fail.txt --buffer-size=10b
+test_check	S -n multiple_files1.txt multiple_files2.txt > multiple_files.sorted; S --check=diagnose-first multiple_files.sorted
+test_check	S --check=diagnose check_fail.txt --buffer-size=10b
+test_check	S -n multiple_files1.txt multiple_files2.txt > multiple_files.sorted; S --check=diagnose multiple_files.sorted
+test_check	S --check=d check_fail.txt --buffer-size=10b
+test_check	S -n multiple_files1.txt multiple_files2.txt > multiple_files.sorted; S --check=d multiple_files.sorted
+test_check_silent	S -C check_fail.txt
+test_check_silent	S -C empty.txt
+test_check_silent	S --check=silent check_fail.txt
+test_check_silent	S --check=silent empty.txt
+test_check_silent	S --check=quiet check_fail.txt
+test_check_silent	S --check=quiet empty.txt
+test_check_silent	S --check=silen check_fail.txt
+test_check_silent	S --check=silen empty.txt
+test_check_silent	S --check=quie check_fail.txt
+test_check_silent	S --check=quie empty.txt
+test_check_silent	S --check=s check_fail.txt
+test_check_silent	S --check=s empty.txt
+test_check_silent	S --check=q check_fail.txt
+test_check_silent	S --check=q empty.txt
+test_check_stops_early_without_panicking	{ yes c | head -20000; echo a; yes c | head -20000; } > disorder.txt; S -c --buffer-size=1K disorder.txt
+test_check_unique	printf 'A\nA\n' | S -c -u
+test_check_unique_combined	printf 'A\nA\n' | S -cu
+test_dictionary_and_nonprinting_conflicts	S -dn
+test_dictionary_and_nonprinting_conflicts	S -d -k 1,1n
+test_dictionary_and_nonprinting_conflicts	S -k 1d,1n
+test_dictionary_and_nonprinting_conflicts	S -dh
+test_dictionary_and_nonprinting_conflicts	S -d -k 1,1h
+test_dictionary_and_nonprinting_conflicts	S -k 1d,1h
+test_dictionary_and_nonprinting_conflicts	S -dg
+test_dictionary_and_nonprinting_conflicts	S -d -k 1,1g
+test_dictionary_and_nonprinting_conflicts	S -k 1d,1g
+test_dictionary_and_nonprinting_conflicts	S -dM
+test_dictionary_and_nonprinting_conflicts	S -d -k 1,1M
+test_dictionary_and_nonprinting_conflicts	S -k 1d,1M
+test_dictionary_and_nonprinting_conflicts	S -in
+test_dictionary_and_nonprinting_conflicts	S -i -k 1,1n
+test_dictionary_and_nonprinting_conflicts	S -k 1i,1n
+test_dictionary_and_nonprinting_conflicts	S -ih
+test_dictionary_and_nonprinting_conflicts	S -i -k 1,1h
+test_dictionary_and_nonprinting_conflicts	S -k 1i,1h
+test_dictionary_and_nonprinting_conflicts	S -ig
+test_dictionary_and_nonprinting_conflicts	S -i -k 1,1g
+test_dictionary_and_nonprinting_conflicts	S -k 1i,1g
+test_dictionary_and_nonprinting_conflicts	S -iM
+test_dictionary_and_nonprinting_conflicts	S -i -k 1,1M
+test_dictionary_and_nonprinting_conflicts	S -k 1i,1M
+test_trailing_separator	printf 'aax\naaa\n' | S -t x -k 1,1
+test_nonexistent_file	S nonexistent.txt
+test_blanks	S blanks.txt -b
+test_blanks	S blanks.txt -b --debug
+test_blanks	S blanks.txt --ignore-leading-blanks
+test_blanks	S blanks.txt --ignore-leading-blanks --debug
+sort_multiple	S no_trailing_newline1.txt no_trailing_newline2.txt
+sort_empty_chunk	printf 'a\na\n' | S -S 40b
+test_compress	S ext_sort.txt -n --compress-program gzip -S 10
+test_compress_merge	S --compress-program gzip -S 10 --batch-size=2 -m --unique merge_ints_interleaved_1.txt merge_ints_interleaved_2.txt merge_ints_interleaved_3.txt merge_ints_interleaved_3.txt merge_ints_interleaved_2.txt merge_ints_interleaved_1.txt
+test_compress_fail	S ext_sort.txt -n --compress-program nonexistent-program -S 10
+test_merge_batches	S ext_sort.txt -n -S 150b
+test_batch_size_invalid	S --batch-size=0
+test_batch_size_invalid	S -m --batch-size=a
+test_batch_size_too_large	S --batch-size=18446744073709551616
+test_merge_batch_size	S --batch-size=2 -m --unique merge_ints_interleaved_1.txt merge_ints_interleaved_2.txt merge_ints_interleaved_3.txt merge_ints_interleaved_3.txt merge_ints_interleaved_2.txt merge_ints_interleaved_1.txt
+test_merge_batch_size_with_limit	S --batch-size=2 -m --unique merge_ints_interleaved_1.txt merge_ints_interleaved_2.txt merge_ints_interleaved_3.txt merge_ints_interleaved_3.txt merge_ints_interleaved_2.txt merge_ints_interleaved_1.txt
+test_conflict_check_out	S -c=silent -o=/dev/null
+test_conflict_check_out	S -c=quiet -o=/dev/null
+test_conflict_check_out	S -c=diagnose-first -o=/dev/null
+test_conflict_check_out	S -c -o=/dev/null
+test_conflict_check_out	S -C -o=/dev/null
+test_key_takes_one_arg	S -k 2.3 keys_open_ended.txt
+test_verifies_out_file	printf '' | S -o nonexistent_dir/nonexistent_file
+test_verifies_out_file	printf 'some input' | S -o nonexistent_dir/nonexistent_file
+test_verifies_files_after_keys	S -o nonexistent_dir/nonexistent_file -k 0 nonexistent_dir/input_file
+test_verifies_input_files	S . nonexistent_file
+test_separator_null	printf 'z\000a\000b\nz\000b\000a\na\000z\000z\n' | S -k1,1 -k3,3 -t $'\\0'
+test_output_is_input	printf 'a\nb\nc\n' > file; S -m -u -o file file file file
+test_output_device	printf 'input' | S -o /dev/null
+test_merge_empty_input	S -m empty.txt
+test_wrong_args_exit_code	S --misspelled
+test_tmp_files_deleted_on_sigint	seq 0 99999 > big_file_to_sort.txt; S big_file_to_sort.txt --buffer-size=1 --temporary-directory=tmp_dir
+test_same_sort_mode_twice	S -k 2n,2n empty.txt
+test_args_override	printf 'foo' | S -f -f
+test_k_overflow	printf '2\n1\n' | S -k 18446744073709551616
+test_human_blocks_r_and_q	printf '1Q\n1R\n' | S -h
+test_args_check_conflict	S -c -C
+test_failed_write_is_reported	printf 'hello' | S > /dev/full
+test_multiple_output_files	S -o foo -o bar
+test_duplicate_output_files_allowed	printf '' | S -o foo -o foo
+test_output_file_with_leading_dash	printf 'banana\napple\ncherry\n' | S --output --dash-file
+test_output_file_with_leading_dash	printf 'zebra\nxray\nyak\n' | S -o --another-dash-file
+test_files0_from_extra_arg	S --files0-from - foo
+test_files0_from_missing	S --files0-from missing_file
+test_files0_from_minus_in_stdin	printf -- '-' | S --files0-from -
+test_files0_from_empty	printf '' > file; S --files0-from file
+test_files0_from_non_utf8_name	printf '\377' | S --files0-from -
+test_files0_read_error	S --files0-from .
+test_files0_from_empty_non_regular	S --files0-from /dev/null
+test_files0_from_nul	printf '\000' | S --files0-from -
+test_files0_from_nul2	printf '\000\000' | S --files0-from -
+test_files0_from_1	printf 'a' > file; printf 'file' | S --files0-from -
+test_files0_from_1a	printf 'a' > file; printf 'file\000' | S --files0-from -
+test_files0_from_2	printf 'a' > file; printf 'file\000file' | S --files0-from -
+test_files0_from_2a	printf 'a' > file; printf 'file\000file\000' | S --files0-from -
+test_files0_from_non_utf8	printf '20\n10\n' > $'a\377b'; printf 'a\377b\000' > list0; S --files0-from list0
+test_files0_from_zero_length	printf 'g\000\000b\000\000' | S --files0-from -
+test_g_float	printf '0\n-3.3621031431120935063e-4932\n3.3621031431120935063e-4932\n' | S -g
+test_g_float_locale_decimal_separator	printf '1,9\n1,10\n' | LC_ALL=fr_FR.utf8 S -g --stable
+test_g_float_locale_decimal_separator	printf '1.9\n1.10\n' | LC_ALL=fr_FR.utf8 S -g --stable
+test_g_float_locale_decimal_separator	printf '1,9\n1,10\n' | LC_ALL=C S -g --stable
+test_g_misc	printf '1\n100\n90\n\047a\n85hello\n' | S -g
+test_g_arbitrary	printf '3\n3.000000000000000000000000000000000000000000000000000000000000000004\n0.3000000000000000000000000000000000000000000000000000000000000000002e1\n0.03000000000000000000000000000000000000000000000000000000000000000003e2\n0.003000000000000000000000000000000000000000000000000000000000000000001e3\n10\n10.000000000000004\n1.0000000000000002e1\n0.10000000000000003e2\n0.010000000000000001e3' | S -g
+test_g_float_hex	printf '0x123\n0x0\n0x2p10\n0x9p-10\n' | S -g
+test_french_translations	LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8 S --invalid-arg
+test_argument_suggestion	LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 S --revrse
+test_argument_suggestion	LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8 S --revrse
+test_clap_localization_unknown_argument	LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 S --unknown-option
+test_clap_localization_unknown_argument	LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8 S --unknown-option
+test_clap_localization_missing_required_argument	LC_ALL=en_US.UTF-8 S -k
+test_error_colors_enabled	LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 CLICOLOR_FORCE=1 S --numerc
+test_error_colors_enabled	LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8 CLICOLOR_FORCE=1 S --numerc
+test_error_colors_disabled	LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 NO_COLOR=1 S --numerc
+test_error_colors_disabled	LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8 NO_COLOR=1 S --numerc
+test_argument_suggestion_colors_enabled	LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 CLICOLOR_FORCE=1 S --revrse
+test_argument_suggestion_colors_enabled	LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8 CLICOLOR_FORCE=1 S --revrse
+test_debug_key_annotations	printf '1\n\n44\n33\n2\n' | S -s -k2n --debug
+test_debug_key_annotations	printf '1\n\n44\n33\n2\n' | S -s -k1.3n --debug
+test_debug_key_annotations	printf '1\n\n44\n33\n2\n' | S -s -k1n --debug
+test_debug_key_annotations	printf '1\n\n44\n33\n2\n' | S -s -k2h --debug
+test_debug_key_annotations	printf '1\n\n44\n33\n2\n' | S -s -k1.3h --debug
+test_debug_key_annotations	printf '1\n\n44\n33\n2\n' | S -s -k1h --debug
+test_debug_key_annotations	printf '1\n\n44\n33\n2\n' | S -s -k2g --debug
+test_debug_key_annotations	printf '1\n\n44\n33\n2\n' | S -s -k1.3g --debug
+test_debug_key_annotations	printf '1\n\n44\n33\n2\n' | S -s -k1g --debug
+test_debug_key_annotations	printf '1\t2\n2\t\n3\t1\n' | S -s -k2g --debug
+test_debug_key_annotations	printf 'FEB\n\nJAN\n' | S -s -k1M --debug
+test_debug_key_annotations	printf 'FEB\n\nJAN\n' | S -s -k2,2M --debug
+test_debug_key_annotations	printf 'FEB\nJAZZ\n\nJAN\n' | S -s -k1M --debug
+test_debug_key_annotations	printf '1\tFEB\n2\tJAZZ\n3\t\n4\tJAN\n' | S -s -k2,2M --debug
+test_debug_key_annotations	printf 'FEB\nJANZ\n\nJAN\n' | S -s -k1M --debug
+test_debug_key_annotations	printf '1\tFEB\n2\tJANZ\n3\t\n4\tJAN\n' | S -s -k2,2M --debug
+test_debug_key_annotations	printf ' 1.2ignore\n 1.1e4ignore\n' | S -s -g --debug
+test_debug_key_annotations	printf '\tb\n\t\ta\n' | S -s -d --debug
+test_debug_key_annotations	printf 'a\n\n' | S -s -k2,2 --debug
+test_debug_key_annotations	printf 'b\na\n' | S -s -k1 --debug
+test_debug_key_annotations	printf -- '-0\n1\n-2\n--Mi-1\n-3\n-0\n' | S -s --debug -k1,1h
+test_debug_key_annotations	printf ' 1\n1\n' | S -b --debug
+test_debug_key_annotations	printf ' 1\n1\n' | S -s -b --debug
+test_debug_key_annotations	printf ' 1\n1\n' | S --debug
+test_debug_key_annotations	printf '2,5\n2.4\n' | S -s -k1n --debug
+test_debug_key_annotations	printf '2.,,3\n2.4\n' | S -s -k1n --debug
+test_debug_key_annotations	printf '2,,3\n2.4\n' | S -s -k1n --debug
+test_debug_key_annotations	printf '1a\0002b\000' | S -s -n -z --debug
+test_debug_key_annotations	printf '\000\ta\n' | S -s -k2b,2 --debug
+test_debug_key_annotations	printf 'A\tchr10\nB\tchr1\n' | S -s -k2.4b,2.3n --debug
+test_debug_key_annotations	printf '1 2\n1 3\n' | S -s -k1.2b --debug
+test_debug_key_annotations_locale	printf '   1\302\262---++3   1,234  Mi\n' | LC_ALL=C S --debug -k2g -k1b,1
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0.5 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0.5 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0n input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0n input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0n -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0n -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +2 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +2 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +1.2 -2.3 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +1.2 -2.3 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0 -1 +1 -2 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0 -1 +1 -2 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +1 -2 -k 3,3 +4 -5 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +1 -2 -k 3,3 +4 -5 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug -k 1,1 +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S -k 1,1 +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0 -1 -k 1,1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0 -1 -k 1,1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug --key=2,2 +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --key=2,2 +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0n -k 1,1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0n -k 1,1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0 -1 -k 3,1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0 -1 -k 3,1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0 - input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0 - input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0 -1 -- input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0 -1 -- input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug -b +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S -b +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug -n +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S -n +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug -s +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S -s +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug -u +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S -u +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug -r +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S -r +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S --debug +0 -1 -t . input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; S +0 -1 -t . input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; _POSIX2_VERSION=200809 S --debug +0 -1 input.txt
+the_note_of_the_old_key_form_names_the_definition_to_write_in_its_place	printf 'b\na\n' > input.txt; _POSIX2_VERSION=200112 S --debug +0 -1 input.txt
+test_start_buffer	printf '%08000d' 0 | tr 0 b > b; printf 'aaa' > a; S b a
+test_locale_collation_c_locale	printf '\303\251\ne\nE\na\nA\nz\n' | LC_ALL=C S
+test_locale_collation_utf8	printf 'z\n\303\251\ne\na\n' | LC_ALL=fr_FR.UTF-8 S
+test_locale_interleaved_en_us_utf8	printf 'a\nA\nb\nB\n' | LC_ALL=en_US.UTF-8 S
+test_locale_c_byte_order	printf 'a\nA\nb\nB\n' | LC_ALL=C S
+test_locale_posix_byte_order	printf 'a\nA\nb\nB\n' | LC_ALL=POSIX S
+test_locale_with_ignore_case_flag	printf 'a\nA\nb\nB\n' | LC_ALL=en_US.UTF-8 S -f
+test_locale_complex_utf8_sorting	printf 'zebra\nApple\napple\nBanana\nbanana\nZebra\n' | LC_ALL=en_US.UTF-8 S
+test_locale_posix_sort_debug_message	printf 'a\nA\nb\nB\n' | LC_ALL=C S --debug
+test_locale_utf8_sort_debug_message	printf 'a\nA\nb\nB\n' | LC_ALL=en_US.UTF-8 S --debug
+test_failed_to_set_locale_debug_message	printf 'a\nA\nb\nB\n' | LC_ALL=not-valid-locale S --debug
+test_locale_utf8_with_key_field	printf 'a b 5433 down data path1 path2 path3 path4 path5\nc d 5435 down data path1 path2 path3 path4 path5\ne f 5436 down data path1 path2 path3 path4 path5\n' | LANG=en_US.utf8 S -k3
+test_consistent_sorting_with_i18n_collate	LC_ALL=en_US.UTF-8 S fix_i18n_collate_inconsistency_1.txt fix_i18n_collate_inconsistency_2.txt
+test_consistent_sorting_with_i18n_collate	LC_ALL=C S fix_i18n_collate_inconsistency_1.txt fix_i18n_collate_inconsistency_2.txt
+test_sort_locale_punctuation	printf 'file10\nfile-10\n' | LC_ALL=en_US.UTF-8 S
+test_sort_locale_punctuation	printf 'file10\nfile-10\n' | LC_ALL=C S
+test_sort_locale_punctuation	printf 'EU\nE.U\nE-U\n' | LC_ALL=en_US.UTF-8 S -u
+test_sort_locale_punctuation	printf 'EU\nE.U\nE-U\n' | LC_ALL=C S -u
+test_sort_locale_punctuation	printf 'EU\nE.U\nE-U\n' | LC_ALL=en_US.UTF-8 S -u -k1,1
+test_sort_locale_punctuation	printf 'EU\nE.U\nE-U\n' | LC_ALL=en_US.UTF-8 S -s -k1,1
+test_sort_locale_punctuation	printf 'domain.com\n*.domain.com\ndomain.com\n' | LC_ALL=en_US.UTF-8 S -u
+test_sort_locale_punctuation	printf 'domain.com\n*.domain.com\ndomain.com\n' | LC_ALL=C S -u
