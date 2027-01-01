@@ -17,6 +17,13 @@ include = ["/LICENSE-*", "/src/**/*.rs"]
 sortnet-mlir = { workspace = true }
 memchr = "2"
 
+[target.'cfg(unix)'.dependencies]
+# std cannot wait for a signal, and the temporary files must also go when the program is killed.
+# uutils `sort` uses the crate too, and a handler of the crate opens no file.
+ctrlc = { version = "3.5.4", features = ["termination"] }
+# std tells no signal that the parent ignores, and ends no program by a signal.
+libc = "0.2"
+
 [dev-dependencies]
 snelsort-testkit = { path = "../snelsort-testkit" }
 
