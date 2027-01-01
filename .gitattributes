@@ -1,0 +1,11 @@
+# Normalize line endings for people who have not set core.autocrlf.
+* text=auto
+
+*.rs text
+*.md text
+
+# Linux runs the scripts, so the scripts keep LF line endings on every checkout.
+*.sh text eol=lf
+
+# The input files of the tests keep their bytes on every checkout.
+crates/snelsort/tests/fixtures/** -text

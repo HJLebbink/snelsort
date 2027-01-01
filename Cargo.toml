@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+# crates.io gets the package `snelsort` alone. The other crates serve the checkout.
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+repository = "https://github.com/HJLebbink/snelsort"
+
+# The sort functions come from a clone of sortnet-mlir that stands beside the clone of this
+# repository (README.md, section "Build"). `cargo xtask fetch` in the clone of sortnet-mlir
+# downloads the generated listings that the build of the crate reads.
+[workspace.dependencies]
+sortnet-mlir = { version = "1.0.0", path = "../sortnet-mlir/crates/sort-functions/sortnet-mlir" }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+wildcard_enum_match_arm = "warn"
+undocumented_unsafe_blocks = "warn"
+
+# The tests sort many inputs, so the sort functions and the other libraries are optimized in a dev
+# build too.
+[profile.dev.package."*"]
+opt-level = 3

@@ -1,0 +1,5 @@
+# Build output of Cargo
+/target/
+
+# The local settings and notes of coding agents
+/.claude/
