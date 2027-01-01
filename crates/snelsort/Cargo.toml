@@ -1,0 +1,24 @@
+[package]
+name = "snelsort"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "A faster drop-in replacement for the sort of uutils coreutils on Linux."
+license = "MIT"
+readme = "../../README.md"
+repository.workspace = true
+keywords = ["sort", "coreutils", "uutils", "cli", "simd"]
+categories = ["command-line-utilities", "text-processing"]
+# The tests compare with uutils `sort` and read files of a checkout, so the package leaves the
+# tests out.
+include = ["/LICENSE-*", "/src/**/*.rs"]
+
+[dependencies]
+sortnet-mlir = { workspace = true }
+memchr = "2"
+
+[dev-dependencies]
+snelsort-testkit = { path = "../snelsort-testkit" }
+
+[lints]
+workspace = true
