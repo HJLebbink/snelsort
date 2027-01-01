@@ -24,9 +24,8 @@ Every change passes the checks before a commit. The tests compare with uutils
 | `cargo clippy --workspace --all-targets -- -D warnings` | The lints of `Cargo.toml`          |
 | `cargo test --workspace`                                | The behavior, against uutils `sort` |
 
-`cargo fmt --all` also formats the neighbor clone of `sortnet-mlir`, so leave
-`--all` out. A change of a sort, a merge or a read also needs a run of
-`snelsort-bench` before and after the change, on a quiet machine.
+A change of a sort, a merge or a read also needs a run of `snelsort-bench`
+before and after the change, on a quiet machine.
 
 ## 2. The reference
 

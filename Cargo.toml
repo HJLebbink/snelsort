@@ -10,11 +10,8 @@ rust-version = "1.100"
 publish = false
 repository = "https://github.com/HJLebbink/snelsort"
 
-# The sort functions come from a clone of sortnet-mlir that stands beside the clone of this
-# repository (README.md, section "Build"). `cargo xtask fetch` in the clone of sortnet-mlir
-# downloads the generated listings that the build of the crate reads.
 [workspace.dependencies]
-sortnet-mlir = { version = "1.0.0", path = "../sortnet-mlir/crates/sort-functions/sortnet-mlir" }
+sortnet-mlir = "1"
 
 [workspace.lints.rust]
 unsafe_code = "deny"

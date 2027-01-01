@@ -1,9 +1,10 @@
 # The checks of docs/code-style.md on x86-64 Linux, against the released uutils coreutils.
-# The build follows README.md, section "Build": a clone of sortnet-mlir stands beside the clone
-# of snelsort.
 name: Tests
 
 on:
+  push:
+    branches: [master]
+  pull_request:
   workflow_dispatch:
     inputs:
       long:
@@ -16,6 +17,8 @@ permissions:
 
 jobs:
   x86-64-linux:
+    # A private repository pays for each minute, so a push starts the job in a public repository only.
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -26,13 +29,6 @@ jobs:
 
       - uses: actions/checkout@v7
         with:
-          path: snelsort
-          persist-credentials: false
-
-      - uses: actions/checkout@v7
-        with:
-          repository: HJLebbink/sortnet-mlir
-          path: sortnet-mlir
           persist-credentials: false
 
       - name: Install uutils sort and the locales
@@ -49,21 +45,14 @@ jobs:
           sudo locale-gen $(printf '%s.UTF-8 ' $languages) > /dev/null
           locale -a | grep -c utf8
 
-      - name: Fetch the generated sort functions
-        working-directory: sortnet-mlir
-        run: cargo xtask fetch
-
       - name: Layout and lints
-        working-directory: snelsort
         run: |
           cargo fmt -- --check
           cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: Tests
-        working-directory: snelsort
         run: cargo test --locked --workspace --no-fail-fast
 
       - name: Thirty times the drawn cases
         if: inputs.long
-        working-directory: snelsort
         run: cargo test --locked -p snelsort --test drawn -- --ignored

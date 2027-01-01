@@ -139,18 +139,11 @@ describes the design.
 
 ## Build a checkout
 
-The build reads the sort functions from a clone of `sortnet-mlir` that stands in
-the same folder as the clone of `snelsort`:
-
 ```sh
-git clone https://github.com/HJLebbink/sortnet-mlir
 git clone https://github.com/HJLebbink/snelsort
-cd sortnet-mlir && cargo xtask fetch && cd ../snelsort
+cd snelsort
 cargo build --release -p snelsort
 ```
-
-`cargo xtask fetch` downloads the generated sort functions and needs no LLVM. The
-tests of `snelsort` pass with version 1.0.0 of `sortnet-mlir`.
 
 The program is `target/release/snelsort`. The tests need uutils `sort` 0.10.0 on
 the `PATH`, under the name `sort`, `uu-sort` or `uusort`:
@@ -160,7 +153,7 @@ cargo test --workspace
 ```
 
 The workflow `.github/workflows/tests.yml` runs the checks and the tests on
-x86-64 Linux at GitHub. A person starts the workflow by hand.
+x86-64 Linux at GitHub.
 
 | Path                                                                                          | Contents                                                         |
 | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
