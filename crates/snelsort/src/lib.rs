@@ -8,6 +8,7 @@
 //! | Module        | Holds                                                                              |
 //! | ------------- | ---------------------------------------------------------------------------------- |
 //! | [`strsort`]   | The sort of byte strings, on several threads                                       |
+//! | [`textorder`] | What a line compares by: fields and keys, filters, every order of `sort`, locales  |
 //! | [`extsort`]   | The sort of more data than memory holds: runs, temporary files, merges             |
 //!
 //! A program that sorts lines can call the modules, and writes no step of `snelsort` again.
@@ -18,3 +19,4 @@
 
 pub mod extsort;
 pub mod strsort;
+pub mod textorder;

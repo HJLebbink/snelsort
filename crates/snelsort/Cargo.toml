@@ -13,9 +13,26 @@ categories = ["command-line-utilities", "text-processing"]
 # tests out.
 include = ["/LICENSE-*", "/src/**/*.rs"]
 
+# `sort` of uutils 0.10.0 builds with the exact versions below of `bigdecimal`, `num-bigint`,
+# `foldhash` and the `icu_*` crates. The crates give the data of a locale, the rounding of a
+# hexadecimal number of `-g` and the hash of `-R`, so one input gives one order in both programs.
 [dependencies]
 sortnet-mlir = { workspace = true }
+bigdecimal = "=0.4.10"
+foldhash = { version = "=0.2.0", default-features = false }
+# The feature `unstable` opens `write_sort_key_utf8_to`, which writes a sort key behind a key
+# without an allocation for each line.
+icu_collator = { version = "=2.2.1", default-features = false, features = [
+    "compiled_data",
+    "unstable",
+] }
+icu_decimal = { version = "=2.2.0", default-features = false, features = ["compiled_data"] }
+icu_locale = { version = "=2.2.0", default-features = false, features = ["compiled_data"] }
+icu_provider = { version = "=2.2.0", default-features = false }
 memchr = "2"
+num-bigint = "=0.4.8"
+# The feature `unix` gives the shell style of the reference for the quotes around a name.
+os_display = { version = "0.1.4", features = ["unix"] }
 
 [target.'cfg(unix)'.dependencies]
 # std cannot wait for a signal, and the temporary files must also go when the program is killed.
