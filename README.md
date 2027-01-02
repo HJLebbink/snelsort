@@ -13,20 +13,20 @@ uutils `sort` can call `snelsort` instead.
 ## Speed
 
 The first table gives the time of some sorts of 1,000,000 lines at commit
-`620367d`, on an Intel Core i9-11900K with the default number of threads. `C` is
+`e55a0bf`, on an Intel Core i9-11900K with the default number of threads. `C` is
 the locale that compares bytes, and `en_US` stands for the locale `en_US.UTF-8`:
 
 | Input and options                          | Locale  | uutils `sort` | `snelsort` | Time saved |
 | ------------------------------------------ | ------- | ------------: | ---------: | ---------: |
-| Text                                       | `C`     |      120.7 ms |    31.3 ms |       74 % |
-| Text                                       | `en_US` |      849.5 ms |    55.4 ms |       93 % |
-| Text, already sorted                       | `en_US` |      753.8 ms |    14.6 ms |       98 % |
-| Numbers, `-n`                              | `C`     |      167.5 ms |    43.7 ms |       74 % |
-| Fields, `-t, -k2,2n -k1,1`                 | `C`     |      312.9 ms |    69.4 ms |       78 % |
-| Versions, `-V`                             | `C`     |      408.4 ms |    87.5 ms |       79 % |
-| Words, `-u`                                | `C`     |       65.0 ms |    18.1 ms |       72 % |
-| Sorted files, `-m`                         | `C`     |       75.8 ms |    10.7 ms |       86 % |
-| Text, in parts of 1 MiB, `-S 1M`           | `C`     |      144.8 ms |    26.6 ms |       82 % |
+| Text                                       | `C`     |      120.2 ms |    31.8 ms |       74 % |
+| Text                                       | `en_US` |      846.5 ms |    56.3 ms |       93 % |
+| Text, already sorted                       | `en_US` |      753.4 ms |    15.0 ms |       98 % |
+| Numbers, `-n`                              | `C`     |      170.8 ms |    44.2 ms |       74 % |
+| Fields, `-t, -k2,2n -k1,1`                 | `C`     |      314.9 ms |    70.4 ms |       78 % |
+| Versions, `-V`                             | `C`     |      410.4 ms |    90.0 ms |       78 % |
+| Words, `-u`                                | `C`     |       64.8 ms |    11.7 ms |       82 % |
+| Sorted files, `-m`                         | `C`     |       80.4 ms |    10.7 ms |       87 % |
+| Text, in parts of 1 MiB, `-S 1M`           | `C`     |      145.5 ms |    26.3 ms |       82 % |
 
 The benchmark times both programs on 40 workloads, in two locales, on one thread
 and on the default number of threads. In every comparison, `snelsort` writes the
@@ -35,7 +35,8 @@ bytes of uutils `sort` and takes less time. The second table gives the time that
 
 | Machine              | Comparisons | Smallest saving | Median saving | Largest saving |
 | -------------------- | ----------: | --------------: | ------------: | -------------: |
-| Intel Core i9-11900K |         160 |          34.8 % |        81.7 % |         99.2 % |
+| Intel Core i9-11900K |         160 |          31.2 % |        83.2 % |         99.2 % |
+| Arm Cortex-X925      |         160 |          23.8 % |        74.9 % |         97.9 % |
 
 The [manual](https://github.com/HJLebbink/snelsort/blob/master/docs/manual.md#speed)
 describes the benchmark.
@@ -108,8 +109,8 @@ describes the options, the threads, the use of memory and the locales.
   of 14 workloads.
 - **Threads.** Without `--parallel`, `snelsort` starts at most eight threads.
   `--parallel=1` sorts on one thread.
-- **Linux only.** The project tests the program on x86-64 Linux and on 64-bit Arm
-  Linux. The times above come from x86-64 Linux alone.
+- **Linux only.** The project tests and times the program on x86-64 Linux and
+  on 64-bit Arm Linux.
 
 ## How the results are checked
 
@@ -130,9 +131,11 @@ The benchmark also compares every output.
   networks as AVX-512, AVX2, SSE4.2, SVE2 and NEON code.
 - **One read of each key.** `snelsort` turns each line into a byte string whose byte
   order is the order of the options. No compare reads a number from the text again.
+- **One sort for equal lines.** Where a text repeats the lines many times, `snelsort` sorts
+  each different line once, and writes each line as often as the text holds the line.
 - **Threads** read, sort, merge and write at the same time.
-- **Input in order.** `snelsort` checks the order first, and writes sorted input back
-  without a sort.
+- **Input in order.** `snelsort` checks the order first, and writes an input in order or
+  in reverse order without a sort.
 
 [docs/design.md](https://github.com/HJLebbink/snelsort/blob/master/docs/design.md)
 describes the design.

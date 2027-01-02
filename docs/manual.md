@@ -45,7 +45,7 @@ With no FILE, or when FILE is `-`, `snelsort` reads standard input. Without
 
 ```sh
 $ snelsort --version
-snelsort 1.0.0
+snelsort 1.0.1
 $ snelsort --help
 Write the sorted concatenation of all FILEs to standard output
 ...
@@ -234,25 +234,25 @@ through `PROG` and reads the file back with `PROG -d`.
 the largest amount of memory that a process held at one time, as
 `/usr/bin/time -v` reports the number. Each number is the median of five runs
 with 16 threads on an Intel Core i9-11900K, with the output in a file, and
-`snelsort` comes from commit `620367d`. `en_US` stands for the locale
+`snelsort` comes from commit `e55a0bf`. `en_US` stands for the locale
 `en_US.UTF-8`.
 
 | Workload      | Options                                | `snelsort`, `C` | Reference, `C` | `snelsort`, `en_US` | Reference, `en_US` |
 | ------------- | -------------------------------------- | --------------: | -------------: | ------------------: | -----------------: |
-| plain         |                                        |          85,736 |         67,316 |             189,704 |            131,552 |
-| sorted        |                                        |          55,088 |         67,236 |              55,144 |            131,652 |
-| numeric       | `-n`                                   |         127,348 |         83,392 |             127,228 |             83,524 |
-| reverse       | `-r`                                   |          84,952 |         67,268 |             190,112 |            131,696 |
-| unique        | `-u`                                   |          82,180 |         74,764 |             190,084 |            139,236 |
-| key           | `-k 2,2`                               |         130,228 |         72,640 |             133,556 |             73,072 |
-| ignore-case   | `-f`                                   |         177,888 |         67,424 |             177,980 |             67,516 |
-| version       | `-V`                                   |         194,108 |         67,316 |             194,412 |             67,576 |
-| stable        | `-s`                                   |          86,756 |         74,916 |             190,008 |            139,248 |
-| stable-key    | `-s -k 2,2`                            |          85,244 |         80,108 |              85,372 |             80,316 |
-| check         | `-c`                                   |           6,172 |          9,148 |               6,172 |              9,624 |
-| merge         | `-m`                                   |          11,264 |          9,000 |              14,740 |              9,488 |
-| external      | `-S 1M -T tmp`                         |          28,836 |         11,184 |              44,468 |             14,024 |
-| external-gzip | `-S 1M --compress-program=gzip -T tmp` |          28,684 |         11,244 |              56,820 |             14,072 |
+| plain         |                                        |          84,976 |         67,284 |             189,816 |            131,588 |
+| sorted        |                                        |          55,056 |         67,324 |              55,260 |            131,680 |
+| numeric       | `-n`                                   |         127,452 |         83,272 |             127,708 |             83,576 |
+| reverse       | `-r`                                   |          85,532 |         67,268 |             190,156 |            131,672 |
+| unique        | `-u`                                   |          81,620 |         74,880 |             189,848 |            139,256 |
+| key           | `-k 2,2`                               |         130,448 |         72,688 |             133,696 |             73,016 |
+| ignore-case   | `-f`                                   |         177,888 |         67,248 |             178,200 |             67,600 |
+| version       | `-V`                                   |         194,252 |         67,248 |             194,224 |             67,648 |
+| stable        | `-s`                                   |          85,476 |         74,724 |             190,032 |            139,216 |
+| stable-key    | `-s -k 2,2`                            |          85,380 |         80,048 |              85,988 |             80,136 |
+| check         | `-c`                                   |           6,252 |          9,300 |               6,380 |              9,596 |
+| merge         | `-m`                                   |          11,492 |          8,992 |              14,572 |              9,584 |
+| external      | `-S 1M -T tmp`                         |          28,228 |         11,196 |              44,684 |             13,956 |
+| external-gzip | `-S 1M --compress-program=gzip -T tmp` |          28,572 |         11,152 |              56,704 |             14,116 |
 
 Every row reads one text of 340,000 lines and 51,741,180 bytes. `sorted` and
 `check` read the text after a sort, and `merge` reads three sorted parts. In
@@ -268,6 +268,16 @@ every row, both programs wrote equal bytes.
   line. `-s` and `-u` avoid the copy in the `C` locale.
 - **An input in order.** `snelsort` writes the input back and builds no table of
   lines.
+- **An input in reverse order.** `snelsort` writes the lines from the last to the
+  first and builds no table of lines. An order such as `-V` or `-R -f` is an
+  exception.
+- **Many equal lines.** Where a text of 16,384 lines or more holds each different
+  line 64 times or more on average, `snelsort` sorts each different line once.
+  Each thread then keeps a table of the different lines. On one thread, 4 times
+  are enough for an order with keys.
+- **Long lines.** For lines of 256 bytes or more on average, `snelsort` keeps the
+  first 48 or 256 bytes of each key, and the whole keys of the lines with one
+  start alone.
 - **An external sort.** At least two runs stand in memory at the same time. For
   a small `-S`, each thread sorts a run, up to 8 MiB of runs together.
 - **A merge.** From 8 files or 32 MiB on, the threads merge parts of the output,
@@ -371,7 +381,7 @@ LANG=fr_FR.UTF-8 snelsort -k invalid /dev/null
 LANG=fr_FR.UTF-8 uusort -k invalid /dev/null
 
 # The name of the program differs.
-snelsort --version    # snelsort 1.0.0
+snelsort --version    # snelsort 1.0.1
 uusort --version      # sort (uutils coreutils) 0.10.0
 
 # The help screen and the colors differ. Both programs color the help, and the
@@ -425,19 +435,66 @@ locale, once on one thread and once on the default threads.
   than the reference on a row, writes another output, or does not run.
   `--par` names another percentage.
 
-The stored results are in `bench/results/core-i9-11900k-snelsort.csv`. The file
-holds one reference row and one `snelsort` row for every combination of
-workload, locale and thread count. Every `snelsort` row took less time than the
-reference row and wrote byte-identical output.
+The stored results are in `bench/results/cortex-x925-snelsort.csv` and
+`bench/results/core-i9-11900k-snelsort.csv`. Each file holds one reference row
+and one `snelsort` row for every combination of workload, locale and thread
+count. In both files, every `snelsort` row took less time than the reference row
+and wrote byte-identical output.
 
-The rows come from commit `620367d`, built with version 1.0.0 of
-`sortnet-mlir`, on all 16 threads of the processor.
+The rows come from commit `e55a0bf`, built with version 1.0.0 of
+`sortnet-mlir`. On the Arm Cortex-X925, `taskset` held both programs on the ten
+Cortex-X925 cores of the processor, so the default is ten threads for the
+reference and eight threads for `snelsort`. Other programs kept up to 3.5 cores of
+the processor busy. On the Intel Core i9-11900K, both programs had all 16 threads
+of the processor.
 
 "Less time" is the reference time minus the `snelsort` time, divided by the
-reference time. The five smallest and the five largest margins follow, for one
-thread and for the default threads. Among the smallest margins stand workloads
-that barely sort: `merge` picks the next line from sorted files, and
-`external-compressed` spends most of the time in `gzip`.
+reference time. The five smallest and the five largest margins of each processor
+follow, for one thread and for the default threads. Among the smallest margins
+stand workloads that barely sort: `merge` picks the next line from sorted files,
+and `external-compressed` spends most of the time in `gzip`.
+
+### Arm Cortex-X925, `bench/results/cortex-x925-snelsort.csv`
+
+One thread, the five smallest margins:
+
+| Workload     | Locale      | Lines     | Less time |
+| ------------ | ----------- | --------- | --------- |
+| merge        | C           | 1,000,000 | 23.8 %    |
+| check-blanks | C           | 1,000,000 | 29.9 %    |
+| tiny-numeric | en_US.UTF-8 | 16        | 32.0 %    |
+| check-blanks | en_US.UTF-8 | 1,000,000 | 34.4 %    |
+| tiny-fields  | en_US.UTF-8 | 16        | 34.8 %    |
+
+One thread, the five largest margins:
+
+| Workload      | Locale      | Lines     | Less time |
+| ------------- | ----------- | --------- | --------- |
+| unique        | en_US.UTF-8 | 1,000,000 | 97.2 %    |
+| unique-sorted | en_US.UTF-8 | 1,000,000 | 94.1 %    |
+| check-quiet   | en_US.UTF-8 | 1,000,000 | 93.0 %    |
+| blank-fields  | en_US.UTF-8 | 1,000,000 | 92.9 %    |
+| check         | en_US.UTF-8 | 1,000,000 | 92.8 %    |
+
+Default threads, the five smallest margins:
+
+| Workload           | Locale      | Lines     | Less time |
+| ------------------ | ----------- | --------- | --------- |
+| tiny-fields        | C           | 16        | 44.0 %    |
+| small              | C           | 2,000     | 44.7 %    |
+| tiny-numeric       | en_US.UTF-8 | 16        | 45.1 %    |
+| random-ignore-case | C           | 1,000,000 | 45.6 %    |
+| tiny               | C           | 16        | 45.6 %    |
+
+Default threads, the five largest margins:
+
+| Workload      | Locale      | Lines     | Less time |
+| ------------- | ----------- | --------- | --------- |
+| unique-sorted | en_US.UTF-8 | 1,000,000 | 97.9 %    |
+| check-quiet   | en_US.UTF-8 | 1,000,000 | 97.8 %    |
+| check         | en_US.UTF-8 | 1,000,000 | 97.7 %    |
+| unique        | en_US.UTF-8 | 1,000,000 | 96.1 %    |
+| nearly-sorted | en_US.UTF-8 | 1,000,000 | 95.2 %    |
 
 ### Intel Core i9-11900K, `bench/results/core-i9-11900k-snelsort.csv`
 
@@ -445,41 +502,41 @@ One thread, the five smallest margins:
 
 | Workload            | Locale      | Lines     | Less time |
 | ------------------- | ----------- | --------- | --------- |
-| merge               | C           | 1,000,000 | 34.8 %    |
-| external-compressed | C           | 1,000,000 | 45.6 %    |
-| merge-with-keys     | en_US.UTF-8 | 1,000,000 | 49.7 %    |
-| numeric             | en_US.UTF-8 | 1,000,000 | 53.5 %    |
-| numeric             | C           | 1,000,000 | 57.5 %    |
+| merge               | C           | 1,000,000 | 31.2 %    |
+| external-compressed | C           | 1,000,000 | 45.7 %    |
+| numeric             | en_US.UTF-8 | 1,000,000 | 53.8 %    |
+| numeric             | C           | 1,000,000 | 56.5 %    |
+| tiny-fields         | C           | 16        | 59.3 %    |
 
 One thread, the five largest margins:
 
 | Workload      | Locale      | Lines     | Less time |
 | ------------- | ----------- | --------- | --------- |
-| unique-sorted | en_US.UTF-8 | 1,000,000 | 97.5 %    |
+| unique-sorted | en_US.UTF-8 | 1,000,000 | 97.4 %    |
+| unique        | en_US.UTF-8 | 1,000,000 | 97.2 %    |
 | blank-fields  | en_US.UTF-8 | 1,000,000 | 96.5 %    |
-| unique        | en_US.UTF-8 | 1,000,000 | 96.4 %    |
-| check-quiet   | en_US.UTF-8 | 1,000,000 | 96.0 %    |
-| check         | en_US.UTF-8 | 1,000,000 | 96.0 %    |
+| check-quiet   | en_US.UTF-8 | 1,000,000 | 95.9 %    |
+| check         | en_US.UTF-8 | 1,000,000 | 95.8 %    |
 
 Default threads, the five smallest margins:
 
 | Workload       | Locale      | Lines     | Less time |
 | -------------- | ----------- | --------- | --------- |
-| external-batch | C           | 1,000,000 | 45.0 %    |
-| ignore-case    | C           | 1,000,000 | 56.8 %    |
-| ignore-case    | en_US.UTF-8 | 1,000,000 | 60.5 %    |
-| tiny-fields    | C           | 16        | 62.3 %    |
-| random         | C           | 1,000,000 | 62.5 %    |
+| external-batch | C           | 1,000,000 | 46.1 %    |
+| ignore-case    | C           | 1,000,000 | 60.7 %    |
+| small          | C           | 2,000     | 61.2 %    |
+| ignore-case    | en_US.UTF-8 | 1,000,000 | 61.8 %    |
+| tiny-numeric   | C           | 16        | 62.4 %    |
 
 Default threads, the five largest margins:
 
 | Workload      | Locale      | Lines     | Less time |
 | ------------- | ----------- | --------- | --------- |
 | unique-sorted | en_US.UTF-8 | 1,000,000 | 99.2 %    |
-| check-quiet   | en_US.UTF-8 | 1,000,000 | 98.8 %    |
 | check         | en_US.UTF-8 | 1,000,000 | 98.7 %    |
+| check-quiet   | en_US.UTF-8 | 1,000,000 | 98.7 %    |
 | nearly-sorted | en_US.UTF-8 | 1,000,000 | 98.1 %    |
-| sorted        | en_US.UTF-8 | 1,000,000 | 98.1 %    |
+| sorted        | en_US.UTF-8 | 1,000,000 | 98.0 %    |
 
 ## Tests
 
