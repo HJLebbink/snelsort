@@ -9,6 +9,7 @@ use std::any::Any;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, VecDeque};
 use std::io::{self, ErrorKind, Read, Write};
+use std::iter;
 use std::ops::{Index, Range};
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::sync::mpsc::{self, Receiver, Sender};
@@ -193,6 +194,43 @@ fn write_on_one_thread(
         chunk.push(terminator);
     }
     sink.write_all(&chunk).map(drop)
+}
+
+/// `write_reversed` writes the lines of `text` to `sink` from the last line to the first, each with
+/// the `terminator`, without the bytes of `repeats`, which are ranges in the order of the text.
+///
+/// # Errors
+///
+/// A failed write to `sink`.
+pub(crate) fn write_reversed(
+    sink: &mut dyn Write,
+    text: &[u8],
+    repeats: &[Range<usize>],
+    terminator: u8,
+) -> io::Result<()> {
+    let mut chunk: Vec<u8> = Vec::with_capacity(WRITE_CHUNK);
+    let mut write = |line: &[u8]| {
+        if chunk.len() + line.len() + 1 > WRITE_CHUNK {
+            sink.write_all(&chunk)?;
+            chunk.clear();
+        }
+        chunk.extend_from_slice(line);
+        chunk.push(terminator);
+        Ok::<_, io::Error>(())
+    };
+    let starts = repeats.iter().map(|repeat| repeat.end);
+    let ends = repeats.iter().map(|repeat| repeat.start);
+    let parts = iter::once(0).chain(starts).zip(ends.chain([text.len()]));
+    let parts: Vec<&[u8]> = parts.map(|(start, end)| &text[start..end]).collect();
+    for part in parts.into_iter().rev().filter(|part| !part.is_empty()) {
+        let mut rest = part.strip_suffix(&[terminator]).unwrap_or(part);
+        for place in memchr::memrchr_iter(terminator, rest) {
+            write(&rest[place + 1..])?;
+            rest = &rest[..place];
+        }
+        write(rest)?;
+    }
+    sink.write_all(&chunk)
 }
 
 /// The next work of a worker.

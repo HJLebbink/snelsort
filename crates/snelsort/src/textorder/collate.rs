@@ -142,6 +142,9 @@ impl Collator {
     /// collation `fr-CA` reads the accents from the back, so an accent in the shared start counts
     /// behind every accent of the rest.
     pub(crate) fn depends_on_pairs(&self, text: &[u8]) -> bool {
+        if text.is_ascii() {
+            return false;
+        }
         // A walk over every byte takes less time than a walk to the first such byte.
         let found = |found: bool, &byte: &u8| found | can_start_an_accent(byte);
         if !text.iter().fold(false, found) {

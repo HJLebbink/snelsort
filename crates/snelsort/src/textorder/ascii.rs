@@ -158,6 +158,9 @@ impl Common {
 /// `compare` returns the order of the sort keys of two texts of ASCII bytes. The first weight that
 /// differs answers most pairs, and the other pairs need the keys.
 pub(crate) fn compare(one: &[u8], two: &[u8]) -> Ordering {
+    if one == two {
+        return Ordering::Equal;
+    }
     let same = shared_length(one, two);
     fn weights(text: &[u8]) -> impl Iterator<Item = [u8; 2]> + '_ {
         let first = text.iter().map(|&byte| ROWS[usize::from(byte)].first);
@@ -167,10 +170,8 @@ pub(crate) fn compare(one: &[u8], two: &[u8]) -> Ordering {
         .cmp(weights(&two[same..]))
         .then_with(|| {
             let (mut key, mut other) = (Vec::new(), Vec::new());
-            if one != two {
-                append_sort_key(one, &mut key);
-                append_sort_key(two, &mut other);
-            }
+            append_sort_key(one, &mut key);
+            append_sort_key(two, &mut other);
             key.cmp(&other)
         })
 }

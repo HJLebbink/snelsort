@@ -16,7 +16,7 @@
 //!
 //! The version number of the package speaks for the command line of the program `snelsort`. The
 //! modules serve the program, and every release can change the modules. A program that calls the
-//! modules names one exact version, such as `snelsort = "=1.0.0"`.
+//! modules names one exact version, such as `snelsort = "=1.0.1"`.
 
 pub mod colors;
 pub mod extsort;

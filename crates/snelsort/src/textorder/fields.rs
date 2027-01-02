@@ -602,6 +602,25 @@ pub struct Fields<'a> {
     more: bool,
 }
 
+/// `find` returns the place of the first byte of `text` that `test` accepts. `may` accepts at least
+/// the bytes of `test`, by one compare. In a long text without the byte in front, the walk asks
+/// `may` for 32 bytes at once, so the compiler builds vector instructions.
+#[inline]
+fn find(text: &[u8], may: impl Fn(u8) -> bool, test: impl Fn(u8) -> bool) -> Option<usize> {
+    const LONG: usize = 64;
+    let mut walked = 0;
+    if text.len() >= LONG {
+        let (front, behind) = text.split_at(LONG / 4);
+        if let Some(place) = front.iter().position(|&byte| test(byte)) {
+            return Some(place);
+        }
+        let apart = |bytes: &&[u8; 32]| !bytes.iter().fold(false, |found, &byte| found | may(byte));
+        walked = front.len() + 32 * behind.as_chunks().0.iter().take_while(apart).count();
+    }
+    let place = text[walked..].iter().position(|&byte| test(byte));
+    place.map(|place| walked + place)
+}
+
 impl<'a> Fields<'a> {
     /// `new` returns the walk in front of the first field of `line`. `separator` is the byte of
     /// `-t`, or None for fields that start at a blank. The empty line has one empty field
@@ -655,7 +674,8 @@ impl<'a> Fields<'a> {
         let start = self.scan;
         let rest = &self.line[start..];
         let end = match self.separator {
-            Some(separator) => match rest.iter().position(|&byte| byte == separator) {
+            Some(separator) => match find(rest, |byte| byte == separator, |byte| byte == separator)
+            {
                 Some(offset) => {
                     self.scan = start + offset + 1;
                     start + offset
@@ -672,7 +692,7 @@ impl<'a> Fields<'a> {
             None => {
                 // The blanks in front belong to the field, which ends at the next blank.
                 let text = trim_blanks(rest);
-                let length = text.iter().position(u8::is_ascii_whitespace);
+                let length = find(text, |byte| byte <= b' ', |byte| byte.is_ascii_whitespace());
                 let end = self.line.len() - text.len() + length.unwrap_or(text.len());
                 self.more = end < self.line.len();
                 self.scan = end;

@@ -21,12 +21,13 @@
 use std::cmp::Ordering;
 use std::fs::File;
 use std::io::{self, Read, Write};
+use std::iter;
 use std::ops::Range;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering as Atomic};
 
 use crate::extsort::{ByPairs, Format, HandBack, Key as KeyOf, Merging, Print};
-use crate::strsort::different::Different;
+use crate::strsort::different::{Counted, Different};
 use crate::strsort::lines::{self, Disorder, line_parts};
 use crate::strsort::{
     bytes, file, ordered_by_merging, ordered_by_partitioning, partition::keeps_ordered,
@@ -39,7 +40,7 @@ use crate::textorder::fields::{Choice, Fields, Global, Key, Run};
 use crate::textorder::number::{self, whole_line_weight};
 use crate::textorder::random::{self, Mark};
 use crate::textorder::version::{self, Difference, Ending, compare_version};
-use crate::textorder::{Compare, Options, append_key, append_whole_line, compare_texts};
+use crate::textorder::{Compare, Options, TEXT_END, append_key, append_whole_line, compare_texts};
 
 /// A text sorts only the unordered end where the end is at most one part in `SHORT_END` of the
 /// text.
@@ -54,12 +55,27 @@ const FIRST_BYTES: usize = 1 << 12;
 /// The weight of a line that the reference does not weigh. No weighed line has the weight.
 const UNWEIGHED: f64 = f64::NAN;
 
-/// The fewest lines for each different line of a sort of `-V` that numbers the different lines.
+/// The fewest lines for each different line of a sort that takes more time for a line than a look
+/// into a table of the lines: a sort of `-V`, and a sort with a key for each line on one thread.
 const REPEATS: usize = 4;
 
-/// The fewest lines for each different line of a sort of `-u` that sorts the different lines alone.
-/// The table of the different lines then stays in the cache.
-const REPEATS_OF_UNIQUE: usize = 64;
+/// The fewest lines for each different line of another sort that sorts the different lines alone. The
+/// table of the different lines then stays in the cache, and each thread can hold a table.
+const REPEATS_OF_LINES: usize = 64;
+
+/// The fewest lines of a sort that looks for repeats. A sort of fewer lines takes about as much time
+/// as the look.
+const LINES_WITH_REPEATS: usize = 1 << 14;
+
+/// The mean bytes of the lines of a text that sorts by the start of each key first.
+const LONG_LINES: usize = 256;
+
+/// The bytes of the start of a key of a long line, shortest first. A sort takes the first length for
+/// which most lines of a sample differ.
+const STARTS: [usize; 2] = [48, 256];
+
+/// The lines of a sample of a text.
+const SAMPLED_LINES: usize = 64;
 
 /// The bytes of the length in front of the bytes of one key of a list.
 const LENGTH: usize = size_of::<usize>();
@@ -569,7 +585,41 @@ impl RunOrder {
         if short && self.has_one_output() {
             return self.write_short_end(sink, text, end, threads);
         }
+        if let Some(repeats) = self.reversed_repeats(text, threads) {
+            return lines::write_reversed(sink, text, &repeats, self.format.terminator);
+        }
         self.write_sorted(sink, text, threads)
+    }
+
+    /// `reversed_repeats` returns the lines that `-u` leaves out of a `text` that stands in the
+    /// reverse order, and None for another text. A few lines answer for most texts.
+    fn reversed_repeats(&self, text: &[u8], threads: usize) -> Option<Vec<Range<usize>>> {
+        if !self.orders_bytes() || !self.sample_falls(text) {
+            return None;
+        }
+        let (place, repeats) = self.walk_neighbors(text, threads, false);
+        place.is_none().then_some(repeats)
+    }
+
+    /// `sample_falls` tells whether the first two lines of `text` and a few lines behind stand in the
+    /// reverse order.
+    fn sample_falls(&self, text: &[u8]) -> bool {
+        const SPOTS: usize = 16;
+        let terminator = self.format.terminator;
+        let next = |from: usize| {
+            let start = from + memchr::memchr(terminator, &text[from..])? + 1;
+            lines::first_line(&text[start..], terminator)
+        };
+        let spots = (0..SPOTS).map_while(|spot| next(spot * text.len() / SPOTS));
+        let mut compare = self.compare_neighbors();
+        let mut before = lines::first_line(text, terminator);
+        for line in spots {
+            if before.is_some_and(|before| compare(before, line) == Ordering::Less) {
+                return false;
+            }
+            before = Some(line);
+        }
+        true
     }
 
     /// `keeps_ordered` tells whether the sort of the reference leaves `text` as the text stands,
@@ -606,15 +656,6 @@ impl RunOrder {
     fn write_sorted(&self, sink: &mut dyn Write, text: &[u8], threads: usize) -> io::Result<()> {
         let Format { terminator, unique } = self.format;
         let all = lines::split(text, terminator, threads);
-        // Two lines with one key are two equal lines here, so `-u` leaves each different line once.
-        if unique
-            && (self.parts.is_empty() || self.tie.is_some())
-            && let Some(Different { lines: once, .. }) =
-                Different::of(&all, REPEATS_OF_UNIQUE, threads)
-        {
-            let positions = self.positions(&once, false, threads);
-            return lines::write_ordered(sink, &once, &positions, terminator, threads);
-        }
         let positions = self.positions(&all, unique, threads);
         lines::write_ordered(sink, &all, &positions, terminator, threads)
     }
@@ -747,6 +788,25 @@ impl RunOrder {
     /// before, and for `-u` the ranges of the lines up to the place that are equal to the line
     /// before, each with the terminator. The bytes behind the last terminator are no line.
     fn disorder_of(&self, text: &[u8], threads: usize) -> (Option<usize>, Vec<Range<usize>>) {
+        self.walk_neighbors(text, threads, true)
+    }
+
+    /// `walk_neighbors` is [`RunOrder::disorder_of`] with `rising`. Without, the place is the first line
+    /// that comes behind the line before, or that keeps the place behind another line with one key.
+    fn walk_neighbors(
+        &self,
+        text: &[u8],
+        threads: usize,
+        rising: bool,
+    ) -> (Option<usize>, Vec<Range<usize>>) {
+        // In a turned text, two lines with one key change places too. The output shows the change for
+        // two different lines, unless `-u` leaves the first.
+        let turns = self.format.unique || self.parts.is_empty() || self.tie.is_some();
+        let ends = |found: Ordering, before: &[u8], line: &[u8]| match found {
+            Ordering::Greater => rising,
+            Ordering::Less => !rising,
+            Ordering::Equal => !rising && !turns && before != line,
+        };
         let Format { terminator, unique } = self.format;
         let range = |line: &[u8]| {
             let start = line.as_ptr().addr() - text.as_ptr().addr();
@@ -760,7 +820,7 @@ impl RunOrder {
                 if unique && found == Ordering::Equal {
                     join(&mut repeats, range(line));
                 }
-                found == Ordering::Greater
+                ends(found, before, line)
             });
             let place = place.map(|place| range(&piece[place..]).start);
             (place, repeats)
@@ -779,9 +839,12 @@ impl RunOrder {
             let Some(first) = lines::first_line(piece, terminator) else {
                 break;
             };
-            match before.map(|before| self.compare_neighbors()(before, first)) {
-                Some(Ordering::Greater) => return (Some(range(first).start), all),
-                Some(Ordering::Equal) if unique => join(&mut all, range(first)),
+            let found = before.map(|before| (self.compare_neighbors()(before, first), before));
+            match found {
+                Some((found, before)) if ends(found, before, first) => {
+                    return (Some(range(first).start), all);
+                }
+                Some((Ordering::Equal, _)) if unique => join(&mut all, range(first)),
                 _ => {}
             }
             all.extend(repeats);
@@ -828,8 +891,76 @@ impl RunOrder {
     }
 
     /// `positions` returns the places of the lines of `all` in the order. With `unique`, only the
-    /// first line of each group of equal lines stays.
+    /// first line of each group of equal lines stays. Two places of two lines with the same bytes
+    /// can be one place.
     fn positions(&self, all: &[&[u8]], unique: bool, threads: usize) -> Vec<u64> {
+        self.positions_of_repeats(all, unique, threads)
+            .unwrap_or_else(|| self.positions_of_each(all, unique, threads))
+    }
+
+    /// `positions_of_repeats` is [`RunOrder::positions`] by a sort of the different lines. The place
+    /// of a different line stands in the answer as often as `all` holds the line, and once with
+    /// `unique`. None stands for a text with few repeats, and for an order that can put another
+    /// line between two equal lines.
+    fn positions_of_repeats(
+        &self,
+        all: &[&[u8]],
+        unique: bool,
+        threads: usize,
+    ) -> Option<Vec<u64>> {
+        let whole_lines = self.parts.is_empty() || self.tie.is_some();
+        let versions = !self.asks_pairs
+            && !self.keys_hold
+            && self.weights == Weights::None
+            && !self.parts.iter().any(Part::has_groups);
+        let together = self.orders_bytes() || versions || whole_lines && unique;
+        if !together || all.len() < LINES_WITH_REPEATS {
+            return None;
+        }
+        let repeats = match threads {
+            1 if !self.parts.is_empty() => REPEATS,
+            _ => REPEATS_OF_LINES,
+        };
+        let Counted { places, counts } = Counted::of(all, repeats, threads)?;
+        let lines: Vec<&[u8]> = places.iter().map(|&place| all[place]).collect();
+        let positions = match !versions && (whole_lines || unique) {
+            true => self.positions_of_each(&lines, unique, threads),
+            false => self.positions_apart(&lines, versions, threads)?,
+        };
+        let place = |position: u64| places[position as usize] as u64;
+        if unique {
+            return Some(positions.into_iter().map(place).collect());
+        }
+        let mut repeated = Vec::with_capacity(all.len());
+        for position in positions {
+            repeated.extend(iter::repeat_n(place(position), counts[position as usize]));
+        }
+        Some(repeated)
+    }
+
+    /// `positions_apart` returns the places of the different `lines` in the order of the keys, or
+    /// None where two lines have one key, or where keys of `-V` can hold a circle. `versions` tells
+    /// whether a key of `-V` stands in the order.
+    fn positions_apart(&self, lines: &[&[u8]], versions: bool, threads: usize) -> Option<Vec<u64>> {
+        let apart = |positions: Vec<u64>, keys: &[&[u8]]| {
+            let one_key = |&one: &u64, &two: &u64| keys[one as usize] == keys[two as usize];
+            (!neighbors(&positions, threads, one_key)).then_some(positions)
+        };
+        if versions {
+            return self.with_versions(lines, threads, |positions, keys, circles| {
+                match circles.is_empty() {
+                    true => apart(positions, keys),
+                    false => None,
+                }
+            });
+        }
+        let mut built = lines::build(lines, threads, |line, key| self.append_bytes(line, key));
+        let keys = built.strings();
+        apart(self.key_positions(&keys, false, threads), &keys)
+    }
+
+    /// `positions_of_each` is [`RunOrder::positions`] by a sort of all lines.
+    fn positions_of_each(&self, all: &[&[u8]], unique: bool, threads: usize) -> Vec<u64> {
         if self.parts.is_empty() {
             self.key_positions(all, unique, threads)
         } else if self.weights == Weights::None {
@@ -854,6 +985,9 @@ impl RunOrder {
     /// sort of the reference sorts the keys first, and asks the pairs of that sort only for two
     /// different lines with one key.
     fn keyed_positions(&self, all: &[&[u8]], unique: bool, threads: usize) -> Vec<u64> {
+        if let Some(length) = self.length_of_starts(all) {
+            return self.positions_by_starts(all, length, unique, threads);
+        }
         let mut built = lines::build(all, threads, |line, key| self.append_bytes(line, key));
         let keys = built.strings();
         let positions = self.key_positions(&keys, unique, threads);
@@ -864,6 +998,87 @@ impl RunOrder {
         self.walked_positions(ranks, false, threads, |one: (usize, usize), two| {
             one.0.cmp(&two.0)
         })
+    }
+
+    /// `length_of_starts` returns the bytes of the start of each key that the sort of `all` reads
+    /// first, or None for short lines, and for lines whose keys share a long start.
+    fn length_of_starts(&self, all: &[&[u8]]) -> Option<usize> {
+        let sample = all.iter().step_by(all.len().div_ceil(SAMPLED_LINES).max(1));
+        let sample: Vec<&[u8]> = sample.copied().collect();
+        let bytes: usize = sample.iter().map(|line| line.len()).sum();
+        if self.moves_ties() || bytes < LONG_LINES * sample.len().max(1) {
+            return None;
+        }
+        let key = |line: &&[u8]| {
+            let mut key = Vec::new();
+            self.append_start(line, STARTS[1], &mut key);
+            key
+        };
+        let mut keys: Vec<Vec<u8>> = sample.iter().map(key).collect();
+        keys.sort_unstable();
+        STARTS.into_iter().find(|&length| {
+            let start = |key: &[u8]| key.len().min(length);
+            let one_start =
+                |pair: &&[Vec<u8>]| pair[0][..start(&pair[0])] == pair[1][..start(&pair[1])];
+            8 * keys.windows(2).filter(one_start).count() <= sample.len()
+        })
+    }
+
+    /// `append_start` appends the first `length` bytes of the key of `line`.
+    fn append_start(&self, line: &[u8], length: usize, key: &mut Vec<u8>) {
+        let (start, end) = (key.len(), key.len() + length);
+        let copies =
+            |options: &&Options| options.compare == Compare::Bytes && options.collation().is_none();
+        if let Some(part) = self.parts.first()
+            && let Some(options) = part.options.as_ref().filter(copies)
+        {
+            // The key of a text is a copy of the text in order, so the start of the text holds the
+            // start of the key, where the filters leave enough bytes.
+            let text = part
+                .key
+                .selection_of(&mut Fields::new(line, self.separator));
+            append_key(options, &text[..text.len().min(length + length / 2)], key);
+            if key.len() >= end + TEXT_END.len() {
+                key.truncate(end);
+                return;
+            }
+            key.truncate(start);
+        }
+        self.append_bytes(line, key);
+        key.truncate(end);
+    }
+
+    /// `positions_by_starts` is [`RunOrder::keyed_positions`] for long lines. The sort reads the first
+    /// `length` bytes of each key, and the whole keys of the lines with one start.
+    fn positions_by_starts(
+        &self,
+        all: &[&[u8]],
+        length: usize,
+        unique: bool,
+        threads: usize,
+    ) -> Vec<u64> {
+        let append = |line: &[u8], key: &mut Vec<u8>| self.append_start(line, length, key);
+        let mut built = lines::build(all, threads, append);
+        let starts = built.strings();
+        let mut positions = self.key_positions(&starts, false, threads);
+        let one_start = |&one: &u64, &two: &u64| starts[one as usize] == starts[two as usize];
+        if !neighbors(&positions, threads, one_start) {
+            return positions;
+        }
+        let mut sorted = Vec::with_capacity(positions.len());
+        for group in positions.chunk_by_mut(one_start) {
+            if group.len() > 1 {
+                group.sort_unstable();
+                let lines: Vec<&[u8]> = group.iter().map(|&place| all[place as usize]).collect();
+                let append = |line: &[u8], key: &mut Vec<u8>| self.append_bytes(line, key);
+                let mut built = lines::build(&lines, threads, append);
+                let order = self.key_positions(&built.strings(), unique, threads);
+                sorted.extend(order.into_iter().map(|place| group[place as usize]));
+            } else {
+                sorted.extend_from_slice(group);
+            }
+        }
+        sorted
     }
 
     /// `moves_equal_keys` tells whether two different lines of `all` have one key, under a sort
@@ -952,28 +1167,21 @@ impl RunOrder {
     fn version_positions(&self, all: &[&[u8]], unique: bool, threads: usize) -> Vec<u64> {
         let different = Different::of(all, REPEATS, threads);
         let lines = different.as_ref().map_or(all, |found| &found.lines[..]);
-        // The keys go out of memory in front of the walk.
-        let (ranks, grouped) = {
-            let (mut built, versions) = lines::build_with(lines, threads, |line, key| {
-                self.append_grouped(line, key).expect("a key of `-V`")
-            });
-            let keys = built.strings();
-            let positions = self.key_positions(&keys, false, threads);
-            let line = |place: u64| {
-                let place = place as usize;
-                (lines[place], keys[place], &versions[place])
-            };
-            let circles = self.circles(&positions, threads, line);
+        let answer = self.with_versions(lines, threads, |positions, keys, circles| {
             let keys_answer =
-                circles.is_empty() && !self.moves_equal_keys(&positions, &keys, lines, threads);
+                circles.is_empty() && !self.moves_equal_keys(&positions, keys, lines, threads);
             if keys_answer && different.is_none() {
-                return match unique {
-                    true => without_repeats(&positions, &keys, threads),
+                return Ok(match unique {
+                    true => without_repeats(&positions, keys, threads),
                     false => positions,
-                };
+                });
             }
             let grouped = if circles.is_empty() { &[] } else { lines };
-            (self.ranks(&positions, &keys, &circles, threads), grouped)
+            Err((self.ranks(&positions, keys, circles, threads), grouped))
+        });
+        let (ranks, grouped) = match answer {
+            Ok(positions) => return positions,
+            Err(walk) => walk,
         };
         let first = self.first_version();
         let mut built = lines::build(grouped, threads, |line, key| {
@@ -992,6 +1200,28 @@ impl RunOrder {
                 _ => self.turn(self.compare_in_group(first, text(one.1), text(two.1))),
             })
         })
+    }
+
+    /// `with_versions` calls `then` with the places of `lines` in the order of the keys, with the
+    /// keys, and with the parts of the order that can hold a circle, for keys with a key of `-V`.
+    /// The keys go out of memory behind the call.
+    fn with_versions<Output>(
+        &self,
+        lines: &[&[u8]],
+        threads: usize,
+        then: impl FnOnce(Vec<u64>, &[&[u8]], &[Range<usize>]) -> Output,
+    ) -> Output {
+        let (mut built, versions) = lines::build_with(lines, threads, |line, key| {
+            self.append_grouped(line, key).expect("a key of `-V`")
+        });
+        let keys = built.strings();
+        let positions = self.key_positions(&keys, false, threads);
+        let line = |place: u64| {
+            let place = place as usize;
+            (lines[place], keys[place], &versions[place])
+        };
+        let circles = self.circles(&positions, threads, line);
+        then(positions, &keys, &circles)
     }
 
     /// `ranks` returns the rank of each line, from `positions`, the order of `keys`: twice the
@@ -1560,7 +1790,14 @@ mod tests {
         let once: Vec<&[u8]> = lines.iter().map(String::as_bytes).collect();
         let repeats = (0..once.len()).map(|_| once[once.len() - 1 - rng.below(300)]);
         let plain = once.iter().flat_map(|&line| [line, b"plain 1", b"plain 1"]);
-        let texts = [repeats.collect(), once.clone(), plain.collect()];
+        // The fourth text holds so few different lines that the sort reads each once.
+        let few = (0..LINES_WITH_REPEATS).map(|place| once[place * place % 31]);
+        let texts = [
+            repeats.collect(),
+            once.clone(),
+            plain.collect(),
+            few.collect(),
+        ];
         let cases: [&[&str]; 6] = [
             &[],
             &["1V"],
@@ -1718,6 +1955,141 @@ mod tests {
                         let found = run.disorder_of(text, threads);
                         assert_eq!(found, wanted, "{threads} threads, {unique}, {order:?}");
                     }
+                }
+            }
+        }
+    }
+
+    /// The second text has two equal lines, and the third text ends out of order.
+    #[test]
+    fn a_reversed_text_has_the_output_of_a_sort_of_each_line() {
+        let drawn = drawn(30_000);
+        let cases = CASES
+            .iter()
+            .flat_map(|&case| (0..8).map(move |flags| (case, flags)));
+        for ((name, kind, keys), flags) in cases {
+            let global = Global {
+                reverse: flags & 1 != 0,
+                ..Global::default()
+            };
+            let unique = flags & 2 != 0;
+            let choice = Choice {
+                unique,
+                stable: flags & 4 != 0,
+                ..choice_of(kind, keys, global)
+            };
+            let order = RunOrder::of(&Run::default(), &choice, b'\n');
+            let sorted = written(&order, &text(&drawn), 1);
+            let mut lines: Vec<Vec<u8>> = snelsort_testkit::lines(&sorted, b'\n')
+                .into_iter()
+                .rev()
+                .map(<[u8]>::to_vec)
+                .collect();
+            lines.dedup();
+            let mut twice = lines.clone();
+            twice.insert(700, lines[700].clone());
+            let mut broken = lines.clone();
+            broken.push(lines[9].clone());
+            for lines in [&lines, &twice, &broken] {
+                let text = text(lines);
+                for threads in [1, 4] {
+                    let all = lines::split(&text, b'\n', threads);
+                    let by_pairs = order.for_pairs(&[&all[..]]);
+                    let sort = by_pairs.as_ref().unwrap_or(&order);
+                    let positions = sort.positions_of_each(&all, unique, threads);
+                    let mut wanted = Vec::new();
+                    lines::write_ordered(&mut wanted, &all, &positions, b'\n', threads).unwrap();
+                    let found = written(&order, &text, threads);
+                    assert!(found == wanted, "{name}, flags {flags}, {threads} threads");
+                }
+            }
+        }
+        let reversed = |unique: bool, text: &[u8]| {
+            let found = whole_line(Order::Ascending, unique).reversed_repeats(text, 1)?;
+            Some(found.into_iter().flatten().collect::<Vec<usize>>())
+        };
+        assert_eq!(reversed(false, b"c\nb\nb\na\n"), Some(vec![]));
+        assert_eq!(reversed(true, b"c\nb\nb\na\n"), Some(vec![4, 5]));
+        assert_eq!(reversed(false, b"c\na\nb\n"), None);
+    }
+
+    /// Some lines have one start of the key, and some lines are equal.
+    #[test]
+    fn long_lines_have_the_order_of_the_whole_keys() {
+        let mut rng = Rng::new(SEED);
+        let long = |rng: &mut Rng| snelsort_testkit::line(rng, b"abAB .-", 300, 500);
+        let fronts: Vec<Vec<u8>> = (0..300).map(|_| long(&mut rng)).collect();
+        let lines: Vec<Vec<u8>> = (0..3_000)
+            .map(|at| match at % 10 {
+                0 => rng.pick(&fronts).clone(),
+                1 => [&rng.pick(&fronts)[..], &long(&mut rng)].concat(),
+                _ => long(&mut rng),
+            })
+            .collect();
+        let all: Vec<&[u8]> = lines.iter().map(Vec::as_slice).collect();
+        for flags in 0..8 {
+            let global = Global {
+                reverse: flags & 1 != 0,
+                ignore_case: true,
+                ..Global::default()
+            };
+            let unique = flags & 2 != 0;
+            for keys in [&[][..], &["2"], &["2r", "1"]] {
+                let choice = Choice {
+                    unique,
+                    stable: flags & 4 != 0,
+                    ..choice_of(KeyOrder::Bytes, keys, global)
+                };
+                let order = RunOrder::of(&Run::default(), &choice, b'\n');
+                let mut built = lines::build(&all, 1, |line, key| order.append_bytes(line, key));
+                let wanted = order.key_positions(&built.strings(), unique, 1);
+                for (threads, length) in [(1, STARTS[0]), (4, STARTS[0]), (1, STARTS[1])] {
+                    let found = order.positions_by_starts(&all, length, unique, threads);
+                    let written = |places: &[u64]| -> Vec<&[u8]> {
+                        places.iter().map(|&place| all[place as usize]).collect()
+                    };
+                    assert!(
+                        written(&found) == written(&wanted),
+                        "{keys:?}, flags {flags}"
+                    );
+                }
+            }
+        }
+        let choice = choice_of(KeyOrder::Bytes, &["1"], Global::default());
+        let order = RunOrder::of(&Run::default(), &choice, b'\n');
+        assert_eq!(order.length_of_starts(&all), Some(STARTS[0]));
+    }
+
+    /// The sort of a run reads each line, and the sort of a text with many repeats sorts each
+    /// different line once.
+    #[test]
+    fn a_text_with_many_repeats_has_the_output_of_a_sort_of_each_line() {
+        let different = drawn(90);
+        let mut rng = Rng::new(SEED);
+        let lines: Vec<Vec<u8>> = (0..20_000).map(|_| rng.pick(&different).clone()).collect();
+        let text = text(&lines);
+        for (name, kind, keys) in CASES {
+            for flags in 0..8 {
+                let global = Global {
+                    reverse: flags & 1 != 0,
+                    ..Global::default()
+                };
+                let unique = flags & 2 != 0;
+                let choice = Choice {
+                    unique,
+                    stable: flags & 4 != 0,
+                    ..choice_of(kind, keys, global)
+                };
+                let order = RunOrder::of(&Run::default(), &choice, b'\n');
+                for threads in [1, 4] {
+                    let all = lines::split(&text, b'\n', threads);
+                    let by_pairs = order.for_pairs(&[&all[..]]);
+                    let sort = by_pairs.as_ref().unwrap_or(&order);
+                    let positions = sort.positions_of_each(&all, unique, threads);
+                    let mut wanted = Vec::new();
+                    lines::write_ordered(&mut wanted, &all, &positions, b'\n', threads).unwrap();
+                    let found = written(&order, &text, threads);
+                    assert!(found == wanted, "{name}, flags {flags}, {threads} threads");
                 }
             }
         }
